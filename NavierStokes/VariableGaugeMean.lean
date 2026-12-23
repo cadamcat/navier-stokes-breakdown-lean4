@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import NavierStokes.MeanChartCompatibility
 import NavierStokes.PhysicalMeanDomain
 import NavierStokes.LocalSignedRequest
@@ -811,8 +812,8 @@ theorem compactPrimitive_supportedGauge {a b d M : ℝ} (ha : 0 < a) (hab : a < 
     ((0 : S), v) f z ≠ 0 at hn
   exact fun hzero => hn (he.symm.trans hzero)
 
-/-- Full Leibniz control with an explicit cutoff-jet bound.  The integration
-constant is chosen before the domain, scale function, frequency and source. -/
+/-- Full Leibniz control with an explicit cutoff-jet bound.  The integration constant
+is chosen before the domain, scale function, frequency and source. -/
 theorem compactPrimitive_finiteJets_local {c e d a b : ℝ} (hc : 0 < c) (hce : c < e)
     (ha : 0 < a) (hab : a < b) (hd : 0 < d) (rlo rhi : ℝ) (m : ℕ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ (U : Set S), IsOpen U → ∀ (ell : S → ℝ), ContDiffOn ℝ ∞ ell U →

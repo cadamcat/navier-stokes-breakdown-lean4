@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import NavierStokes.PrimaryPulseBounds
 import NavierStokes.CommonCoverSolve
 import NavierStokes.CommonCoverClass
@@ -576,7 +577,7 @@ structure CopyControl (s : StripData (P × Plane)) (α : ℝ)
   envelope_deriv : ∀ n v, HasDerivAt (W n) (rate n v * W n v) v
   errorRate : ℕ → ℝ
   errorRate_nonneg : ∀ n, 0 ≤ errorRate n
-  constant : ℝ
+  «constant» : ℝ
   constant_ge_one : 1 ≤ constant
   coordinate_power : ℕ
   length_bound : ∀ n, L n ≤ constant * s.slow n
@@ -1309,7 +1310,7 @@ structure ModalCopyControl (s : StripData (P × Plane)) (α : ℝ)
   envelope_deriv : ∀ n v, HasDerivAt (W n) (rate n v * W n v) v
   errorRate : ℕ → ℝ
   errorRate_nonneg : ∀ n, 0 ≤ errorRate n
-  constant : ℝ
+  «constant» : ℝ
   constant_ge_one : 1 ≤ constant
   coordinate_power : ℕ
   length_bound : ∀ n, L n ≤ constant * s.slow n

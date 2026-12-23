@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import NavierStokes.PrimaryPulseBounds
 import NavierStokes.PhaseEstimates
 import NavierStokes.ChartScales
@@ -295,8 +296,8 @@ theorem normalConstant_pos {M : ℝ} (hM : 1 ≤ M) : 0 < normalConstant M := by
   positivity
 
 /-- The actual two-mesh enlargement has diameter three mesh units.  Using
-the phase estimate at half the scale retains a fixed, band-independent
-constant and does not strengthen this geometric input. -/
+the phase estimate at half the scale retains a fixed, band-independent constant
+and does not strengthen this geometric input. -/
 theorem phase_errors_on_mesh
     {F G F0 G0 : Slow → ℝ} {U : Set Slow} {q q0 : Slow}
     {ε target pz v θ B sigma u L M S k : ℝ} {K : Plane}

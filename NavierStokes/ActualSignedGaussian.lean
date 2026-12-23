@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import NavierStokes.ActualSignedStageControls
 import NavierStokes.ActualWaveRegularityData
 import NavierStokes.ActualInitialExcluded
@@ -135,7 +136,7 @@ theorem localGaussian_zero_outside_phaseCell (request : ℕ → FullPoint → Si
 noncomputable def bandScales : GaussianTailFlat.BandScaleControl fullStrip where
   power := ActualPrimary.h
   epsilon_eq := fun _ => rfl
-  constant := 1
+  «constant» := 1
   constant_one_le := le_rfl
   degree := 1
   slow_le := fun n => by

@@ -34,9 +34,9 @@ The checks of release v1.0.0 are recorded in [docs/verification.md](docs/verific
 | Path | Content |
 | --- | --- |
 | [Submission.lean](Submission.lean) | `Submission.solution : Problem.Target`: rebuilds MathDB's structures from OpenAI's, field by field |
-| [NavierStokes/](NavierStokes) | the 608 modules of OpenAI's proof of `NavierStokes.Comparator.navier_stokes_breakdown_R3` and `…_periodic`, 97 of them changed for Lean 4.33.1 |
+| [NavierStokes/](NavierStokes) | the 608 modules of OpenAI's proof of `NavierStokes.Comparator.navier_stokes_breakdown_R3` and `…_periodic`, 116 of them changed (see below) |
 | [BACKPORT.patch](BACKPORT.patch) | every change against OpenAI's sources at `f9e8bc5b` |
 
-MathDB's statement and OpenAI's are copies of the same formal-conjectures definitions (28 clauses, token for token). Lean treats the two copies as different constants, so `Submission.lean` rebuilds each `Prop`-valued structure field by field; every field is definitionally equal. Almost all changes in `BACKPORT.patch` are core lemmas that Lean 4.34 renamed; seven are side goals `n ≤ ∞` that the older Mathlib's `simp` no longer closes.
+MathDB's statement and OpenAI's are copies of the same formal-conjectures definitions (28 clauses, token for token). Lean treats the two copies as different constants, so `Submission.lean` rebuilds each `Prop`-valued structure field by field; every field is definitionally equal. Almost all changes in `BACKPORT.patch` are core lemmas that Lean 4.34 renamed; seven are side goals `n ≤ ∞` that the older Mathlib's `simp` no longer closes. In addition, no line begins with the word `constant`, which MathDB's source scanner reads as a Lean 3 `constant` declaration: OpenAI's function `GlobalSlowProfiles.constant` (the constant profile) is renamed `constProfile`, structure fields named `constant` are written `«constant»` where they begin a line (the same identifier), and comment lines are rewrapped.
 
 See [THIRD_PARTY.md](THIRD_PARTY.md) for the sources and their licenses.

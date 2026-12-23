@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import Mathlib.Data.Nat.Choose.Vandermonde
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
@@ -477,8 +478,8 @@ def inverseMixedJet (r : ℕ) (f g : ℕ → ℕ → ℝ) (n m : ℕ) : ℝ :=
     (((m.choose kl.1 : ℝ) * ij.2) / radialDivisor r n) *
       f ij.1 (kl.1 + 1) * g ij.2 kl.2
 
-/-- The mixed derivative is bounded after radial inversion, with explicit
-constant 5120/ε. Neither individual derivative is assumed bounded. -/
+/-- The mixed derivative is bounded after radial inversion, with explicit constant
+5120/ε. Neither individual derivative is assumed bounded. -/
 theorem inverseMixedJet_bound {ε F G : ℝ} (hε : 0 < ε) (hF : 0 ≤ F) (hG : 0 ≤ G)
     {r : ℕ} (hr : 1 ≤ r) (f g : ℕ → ℕ → ℝ)
     (hf : ∀ n m, |f n m| ≤ F * weight ε n m)

@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import NavierStokes.WeightedRadialPrimitive
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
@@ -668,8 +669,8 @@ theorem radial_comp_finiteJets_uniform (a b : ℝ) {φ : ℝ → ℝ}
         (mul_nonneg (Nat.cast_nonneg _) hC)
     _ = ((m.factorial : ℝ) * B ^ m) * C := by ring
 
-/-- Multiplication by a fixed smooth radial coefficient has a finite-order
-constant, with all product-rule terms retained. -/
+/-- Multiplication by a fixed smooth radial coefficient has a finite-order constant,
+with all product-rule terms retained. -/
 theorem radial_multiplier_finiteJets_uniform (a b : ℝ) {h : ℝ → ℝ}
     (hh : ContDiff ℝ ∞ h) (m : ℕ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ (F : ℝ × E → V), ContDiff ℝ ∞ F →

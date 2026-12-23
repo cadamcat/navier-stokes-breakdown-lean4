@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import NavierStokes.ActualParticularControl
 import NavierStokes.ActualSignedGeometry
 
@@ -200,7 +201,7 @@ noncomputable def scaledControl
     errorRate := fun l n => clock.value l n*((F.E+4*F.C)/D.scale (l,n))
     errorRate_nonneg := fun l n => mul_nonneg (clock.value_pos l n).le
       (div_nonneg herror (zero_le_one.trans (D.one_le_scale (l,n))))
-    constant := K
+    «constant» := K
     constant_ge_one := hK
     coordinate_power := a
     length_bound := ?_

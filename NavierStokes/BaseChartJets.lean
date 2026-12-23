@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import NavierStokes.BasePhaseGeometry
 import NavierStokes.SlowBorelBase
 import NavierStokes.SimilarityHomogeneity
@@ -854,8 +855,8 @@ theorem positiveCellDomain_covers (h lo hi : ℝ) (N : ℕ) (L : CellIndex h lo 
   PositiveRepresentatives.enlarged_positive_subset_cell L.val.property.1 _
 
 /-- Full actual-input conclusion. The fixed annular profile and one
-admissible Borel schedule give all-order estimates and a single local-base
-constant on every actual enlarged positive-time cell above one band.
+admissible Borel schedule give all-order estimates and a single local-base constant
+on every actual enlarged positive-time cell above one band.
 No representative proximity, inverse-coordinate jets, or local-base
 estimates are hypotheses of this theorem. -/
 theorem exists_actual_positive_charts {a : ℕ → ℕ} {h C lo hi : ℝ}

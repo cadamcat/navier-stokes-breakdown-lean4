@@ -471,7 +471,7 @@ are used. The exponent may be any real number. -/
 structure BandScaleControl (s : StripData D) where
   power : ℝ
   epsilon_eq : ∀ n, s.epsilon n = ChartScales.Q n ^ power
-  constant : ℝ
+  «constant» : ℝ
   constant_one_le : 1 ≤ constant
   degree : ℕ
   slow_le : ∀ n, s.slow n ≤ constant * (1 + ChartScales.S n) ^ degree

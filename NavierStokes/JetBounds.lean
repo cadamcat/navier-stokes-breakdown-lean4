@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Nat.Choose.Sum
@@ -219,8 +220,8 @@ theorem AllJetBound.add {f g : D → E} {s : Set D} {A B : ℕ → ℝ}
   rw [fun_iteratedFDeriv_add_apply hfn hgn]
   exact (norm_add_le _ _).trans (add_le_add (hA n x hx) (hB n x hx))
 
-/-- All-order bilinear closure with the full binomial profile, rather than a
-constant uniform in derivative order. -/
+/-- All-order bilinear closure with the full binomial profile, rather than a constant
+uniform in derivative order. -/
 theorem AllJetBound.bilinear (L : E →L[ℝ] F →L[ℝ] G)
     {f : D → E} {g : D → F} {s : Set D} {A B : ℕ → ℝ}
     (hs : IsOpen s) (hf : ContDiffOn ℝ ∞ f s) (hg : ContDiffOn ℝ ∞ g s)

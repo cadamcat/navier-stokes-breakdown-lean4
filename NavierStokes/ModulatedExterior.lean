@@ -89,8 +89,8 @@ variable {F : OutgoingProfile.Profile} (W : NominalProfile.Witness F)
     {D : ProfileHistories.RadialDomain} (Q : ProfileHistories.Profiles D)
     {S : Set ℝ} {lo hi : ℝ} (M : FiniteModification W Q S lo hi)
 
-/-- The additional finite row needed to retain the canonical pressure
-constant.  The existing finite-modification certificate already retains mass. -/
+/-- The additional finite row needed to retain the canonical pressure constant.
+The existing finite-modification certificate already retains mass. -/
 def RestoredSquaredSwirl : Prop := ∀ eta ∈ S,
   ProfileHistories.primitive (fun w => Q.f w ^ 2) (nominalOuterX W, eta) =
     ProfileHistories.primitive (fun w => W.profiles.f w ^ 2) (nominalOuterX W, eta)

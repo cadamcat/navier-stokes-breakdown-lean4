@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import NavierStokes.MeanResidual
 import NavierStokes.WeightedClasses
 import NavierStokes.PressureStream
@@ -818,8 +819,8 @@ theorem radialSupport_sub {a b : ℝ} {f g : ℝ × P → ℝ}
     RadialAlias.RadiallySupported a b (fun x => f x - g x) :=
   (support_sub f g).trans (union_subset hf hg)
 
-/-- An interior radial cutoff belongs to the same flat mean class. The
-constant comes from its actual jets and the positive weight on its support. -/
+/-- An interior radial cutoff belongs to the same flat mean class. The constant
+comes from its actual jets and the positive weight on its support. -/
 theorem interior_cutoff_meanClass
     {a b cL cR l r : ℝ} (ha : 0 < a) (hal : a < l) (hrb : r < b)
     (hcL : 0 < cL) (hcR : 0 < cR)

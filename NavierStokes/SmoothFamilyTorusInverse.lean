@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import NavierStokes.ParametricTorusInverse
 import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import Mathlib.Analysis.Normed.Module.FiniteDimension
@@ -860,8 +861,8 @@ theorem applyMultiplier_finiteJets (n l : ℕ) :
       (Finset.mem_range.mpr (by omega))
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hjK hB) hC
 
-/-- Uniform full-tensor bound with five torus derivatives lost. The
-constant is chosen before the source, parameter set, or input bound. -/
+/-- Uniform full-tensor bound with five torus derivatives lost. The constant
+is chosen before the source, parameter set, or input bound. -/
 theorem inverse_finiteJets (d : Direction) (n : ℕ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ (f : Source P) (S : Set P) (C : ℝ),
       ContDiff ℝ ∞ f → Periodic f → 0 ≤ C →

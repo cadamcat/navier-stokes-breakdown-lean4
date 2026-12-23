@@ -51,7 +51,7 @@ structure ModalControl (s : StripData (P × Plane)) (α : ℝ)
   envelope_deriv : ∀ n v, HasDerivAt (envelope n) (rate n v * envelope n v) v
   errorRate : ℕ → ℝ
   errorRate_nonneg : ∀ n, 0 ≤ errorRate n
-  constant : ℝ
+  «constant» : ℝ
   constant_ge_one : 1 ≤ constant
   coordinate_power : ℕ
   length_bound : ∀ n, L n ≤ constant * s.slow n
@@ -390,7 +390,7 @@ structure UniformModalControl (s : StripData (P × Plane)) (α : ℝ)
   envelope_deriv : ∀ l n v, HasDerivAt (envelope l n) (rate l n v * envelope l n v) v
   errorRate : Label → ℕ → ℝ
   errorRate_nonneg : ∀ l n, 0 ≤ errorRate l n
-  constant : ℝ
+  «constant» : ℝ
   constant_ge_one : 1 ≤ constant
   coordinate_power : ℕ
   length_bound : ∀ l n, L l n ≤ constant * s.slow n
@@ -440,7 +440,7 @@ noncomputable def pull (h : UniformModalControl s α d t harmonic g L envelope c
   envelope_deriv n := h.envelope_deriv (e n).2 (e n).1
   errorRate n := h.errorRate (e n).2 (e n).1
   errorRate_nonneg n := h.errorRate_nonneg (e n).2 (e n).1
-  constant := h.constant
+  «constant» := h.constant
   constant_ge_one := h.constant_ge_one
   coordinate_power := h.coordinate_power
   length_bound n := h.length_bound (e n).2 (e n).1

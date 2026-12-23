@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import NavierStokes.ResidualCalculus
 import NavierStokes.ResidualRegularity
 import NavierStokes.SpatialCurl
@@ -67,8 +68,8 @@ variable {D E F G : Type*}
 def AllJetsFlat (l : Filter D) (q : D → ℝ) (f : D → E) : Prop :=
   ∀ m : ℕ, Flatness.PowerFlat l q (fun x => ‖iteratedFDeriv ℝ m f x‖)
 
-/-- Each actual derivative has a fixed inverse-power bound. The power and
-constant may depend on the derivative order, but not on the point. -/
+/-- Each actual derivative has a fixed inverse-power bound. The power and constant
+may depend on the derivative order, but not on the point. -/
 def AllJetsGrowth (l : Filter D) (q : D → ℝ) (f : D → E) : Prop :=
   ∀ m : ℕ, ∃ K : ℕ, ∃ C : ℝ, 0 ≤ C ∧
     ∀ᶠ x in l, ‖iteratedFDeriv ℝ m f x‖ ≤ C / |q x| ^ K

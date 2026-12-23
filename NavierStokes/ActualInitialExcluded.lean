@@ -587,7 +587,7 @@ theorem nativeGaussian_zero_plateau (l : SignedLabel B N0) {x : Native}
 noncomputable def nativeBandScales : GaussianTailFlat.BandScaleControl nativeStrip where
   power := ActualPrimary.h
   epsilon_eq := fun _ => rfl
-  constant := 1
+  «constant» := 1
   constant_one_le := le_rfl
   degree := 1
   slow_le := fun n => by
