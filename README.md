@@ -1,50 +1,42 @@
-# Navier–Stokes breakdown in Lean 4, on MathDB's toolchain
+[English](README.md) | [简体中文](README_zh.md)
 
-This repository proves, in Lean 4, alternative **(C)** of the Clay Millennium problem on Navier–Stokes
-existence and smoothness, *breakdown of Navier–Stokes solutions on ℝ³*, exactly as MathDB states it for
-problem [315852](https://mathdb.com/p/315852): for every viscosity ν > 0 there are smooth, divergence-free,
-rapidly decaying initial data and a smooth, rapidly decaying force on ℝ³ for which no smooth solution with
-bounded energy exists for all time. The branch [`periodic`](../../tree/periodic) proves alternative **(D)**,
-the same on the torus ℝ³/ℤ³.
+# navier-stokes-breakdown-lean4
 
-## Who did what
+A Lean 4 proof of finite-time breakdown for the forced incompressible Navier–Stokes equations on ℝ³, alternative (C) of the Clay Millennium problem, stated exactly as MathDB's frozen formal statement for problem [315852](https://mathdb.com/p/315852). The branch [`periodic`](../../tree/periodic) proves alternative (D), the same on the torus ℝ³/ℤ³.
 
-- **The mathematics and the Lean proof are OpenAI's**: *Finite time blowup for Navier–Stokes* and its
-  formalization in [openai/NavierStokesAndEuler](https://github.com/openai/NavierStokesAndEuler) at
-  `f9e8bc5b38b6e212696e8a30e3e91517af887bbd` (Apache 2.0), on Lean 4.34.0-rc2.
-- **This repository** moves that proof to the environment MathDB checks submissions in, Lean 4.33.1 with
-  Mathlib v4.33.1 (`0df444a360eaa60ab8c11dca51a86af692955474`), and connects it to MathDB's frozen statement:
-  - `NavierStokes/`: the 608 files of OpenAI's proof cone; 97 are changed, as listed in
-    [BACKPORT.patch](BACKPORT.patch). Almost all changes are names of core lemmas that Lean 4.34 renamed;
-    seven are side goals `n ≤ ∞` that the older Mathlib's `simp` no longer closes.
-  - `Submission.lean`: `Submission.solution : Problem.Target`. MathDB's statement and OpenAI's are
-    token-for-token copies of the same formal-conjectures definitions, but Lean treats the two copies as
-    different constants, so the file rebuilds each structure field by field; every field is
-    definitionally equal.
+- **Author:** Yao Xu ([@cadamcat](https://github.com/cadamcat)); see [authorship and attribution](AUTHORS.md).
+- **Mathematics and formal proof:** OpenAI, *Finite time blowup for Navier–Stokes* (2026), and its Lean formalization [openai/NavierStokesAndEuler](https://github.com/openai/NavierStokesAndEuler). This repository moves that proof to Lean 4.33.1 and Mathlib v4.33.1, the environment MathDB checks submissions in, and connects it to MathDB's statement.
+- Developed with AI assistance; all proofs are verified by the Lean 4 kernel.
 
-## The statement
+## Main result
 
-`Submission.lean` imports MathDB's frozen module
-`FtpEvalBench.Sun_NavierStokes_navier_stokes_breakdown_R3_proof` (repository
-[mathdb-lean/problems](https://github.com/mathdb-lean/problems), commit `a112aa39`, `problems/315852`,
-`target_hash` `98653b0c7ef5ef47`). MathDB supplies that module when it checks a submission; it is not
-copied here. Its definitions follow Fefferman's official problem description.
+`Submission.solution : Problem.Target`, in [Submission.lean](Submission.lean).
 
-## Checking it locally
+`Problem.Target` is declared in MathDB's frozen module `FtpEvalBench.Sun_NavierStokes_navier_stokes_breakdown_R3_proof` ([mathdb-lean/problems](https://github.com/mathdb-lean/problems) at `a112aa3920fb2ca51721c59b0fb85732c340fe72`, `problems/315852`). MathDB supplies that module when it checks a submission; it is not copied here, and [scripts/verify.sh](scripts/verify.sh) fetches it. Its definitions are formal-conjectures' copy of Fefferman's official problem description. `Target` asserts: for every viscosity ν > 0 there are an initial velocity u₀ on ℝ³ that is smooth, divergence-free and decays with all its derivatives faster than any power of 1 + |x|, and a force f on ℝ³ × [0, ∞) that is smooth and decays in 1 + |x| + t in the same way, such that no pair (u, p) of smooth velocity and pressure on ℝ³ × [0, ∞) solves the Navier–Stokes equations with that data and has bounded energy.
+
+The final theorem uses only the axioms `propext`, `Classical.choice` and `Quot.sound`. No proof in the repository uses `sorry` or an added axiom.
+
+## Build and verify
+
+Requirements: Git, curl and [elan](https://github.com/leanprover/elan), with `lake` on `PATH`. Run from the repository root:
 
 ```sh
 lake exe cache get
-lake build NavierStokes
+./scripts/verify.sh
 ```
 
-To check `Submission.lean` against the genuine statement, put MathDB's
-`problems/315852/Sun_NavierStokes_navier_stokes_breakdown_R3_proof.lean` at
-`FtpEvalBench/Sun_NavierStokes_navier_stokes_breakdown_R3_proof.lean` in a project that also requires
-formal-conjectures `e04cc601` (whose Mathlib is the same v4.33.1), then build `Submission` and run
-`#print axioms Submission.solution`. [VERIFICATION.md](VERIFICATION.md) records our run.
+The first command fetches the compiled Mathlib cache for building the proof alone (`lake build`). The script fetches MathDB's frozen module and its `Challenge.lean` at the pinned commit and checks their hash against MathDB's `target_hash`. It then builds `Submission.lean` against them in a check project under `.verify/`, which also requires formal-conjectures `e04cc601` (same Mathlib), and prints the axioms of `Submission.solution` ([Verification/Axioms.lean](Verification/Axioms.lean)). It fails on a hash mismatch, on `sorryAx` or on any axiom other than the three above, and when MathDB's `Challenge.lean` (the statement proved by `sorry`) does not show `sorryAx`.
 
-## Licence
+The checks of release v1.0.0 are recorded in [docs/verification.md](docs/verification.md).
 
-Apache 2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+## Layout
 
-Prepared with AI assistance; the proofs are checked by the Lean kernel.
+| Path | Content |
+| --- | --- |
+| [Submission.lean](Submission.lean) | `Submission.solution : Problem.Target`: rebuilds MathDB's structures from OpenAI's, field by field |
+| [NavierStokes/](NavierStokes) | the 608 modules of OpenAI's proof of `NavierStokes.Comparator.navier_stokes_breakdown_R3` and `…_periodic`, 97 of them changed for Lean 4.33.1 |
+| [BACKPORT.patch](BACKPORT.patch) | every change against OpenAI's sources at `f9e8bc5b` |
+
+MathDB's statement and OpenAI's are copies of the same formal-conjectures definitions (28 clauses, token for token). Lean treats the two copies as different constants, so `Submission.lean` rebuilds each `Prop`-valued structure field by field; every field is definitionally equal. Almost all changes in `BACKPORT.patch` are core lemmas that Lean 4.34 renamed; seven are side goals `n ≤ ∞` that the older Mathlib's `simp` no longer closes.
+
+See [THIRD_PARTY.md](THIRD_PARTY.md) for the sources and their licenses.
