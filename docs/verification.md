@@ -9,7 +9,7 @@ Checks for release v1.0.1, run on 23 December 2026 on the author's Mac with Lean
 | `lake build Submission` in one project with MathDB's genuine module | exit 0 | exit 0 |
 | `#print axioms Submission.solution` | `[propext, Classical.choice, Quot.sound]` | `[propext, Classical.choice, Quot.sound]` |
 | `lake build NavierStokes` from a fresh clone, with this repository's `lakefile.toml` and `lake-manifest.json` | exit 0, 9314 jobs (v1.0.0 sources) | same sources |
-| `./scripts/verify.sh` | `verify: OK` | VERIFY_D |
+| `./scripts/verify.sh` | `verify: OK` | `verify: OK` |
 
 Not run: Comparator, `leanchecker --fresh`.
 
