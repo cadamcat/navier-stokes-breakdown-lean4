@@ -1,0 +1,16 @@
+# Public submission repository, native to MathDB's environment (Lean 4.33.1, Mathlib 0df444a3).
+# `Submission.lean` sits at the repository root and is deliberately not a lean_lib here: it imports the frozen
+# module `FtpEvalBench.*`, which MathDB supplies.  Bridge/check/ builds it against the genuine module.
+name = "navier-stokes-mathdb"
+version = "0.1.0"
+defaultTargets = ["NavierStokes"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "NavierStokes"
+globs = ["NavierStokes.+"]

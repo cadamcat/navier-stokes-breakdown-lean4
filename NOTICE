@@ -1,0 +1,13 @@
+Navier–Stokes breakdown in Lean 4 on Lean 4.33.1 / Mathlib v4.33.1
+
+The files under NavierStokes/ are the proof cone of NavierStokes.ComparatorR3Theorem and
+NavierStokes.ComparatorTheorem from openai/NavierStokesAndEuler, commit
+f9e8bc5b38b6e212696e8a30e3e91517af887bbd, Copyright OpenAI, licensed under the Apache License 2.0.
+97 of these 608 files were modified for Lean 4.33.1 and Mathlib v4.33.1 (0df444a3); each modified file
+says so in its first line, and BACKPORT.patch lists every change against the original sources.
+
+The definitions in NavierStokes/ComparatorDefinitions.lean, and MathDB's frozen statement that
+Submission.lean proves, are copies of formal-conjectures' NavierStokes.lean
+(google-deepmind/formal-conjectures), licensed under the Apache License 2.0.
+
+Submission.lean: Copyright 2026 Yao Xu, licensed under the Apache License 2.0.

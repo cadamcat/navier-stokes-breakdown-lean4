@@ -1,0 +1,3783 @@
+--- a/NavierStokes/ActivationHolomorphic.lean
++++ b/NavierStokes/ActivationHolomorphic.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.AxisHolomorphicJoint
+ import NavierStokes.HolomorphicFamily
+ import NavierStokes.ReferenceJetBounds
+@@ -466,8 +467,8 @@
+     (heq : ∀ p : CPoint, 0 < p.1 → p.1 ≤ N.endpoint → p.2 ∈ Ω → G (logPoint N p) = F p)
+     {p : CPoint} (hp : 0 < p.1) (hz : p.2 ∈ Ω) : attach N F G p = G (logPoint N p) := by
+   by_cases hx : p.1 ≤ N.endpoint
+-  · exact (ite_eq_left hx).trans (heq p hp hx hz).symm
+-  · exact ite_eq_right hx
++  · exact (if_pos hx).trans (heq p hp hx hz).symm
++  · exact if_neg hx
+ 
+ theorem regular_attach (N : ReferencePath.Input) {R : ℝ} (hR : 0 < R) (hXR : N.endpoint < R)
+     {Ω : Set ℂ} (hΩ : IsOpen Ω) {F G : CField}
+@@ -490,14 +491,14 @@
+         ⟨⟨hp.1,lt_of_le_of_lt (le_of_not_gt hx) hR⟩,hp.2⟩)
+       have hlocal : attach N F G =ᶠ[𝓝 p] F := by
+         filter_upwards [continuousAt_fst.eventually (Iio_mem_nhds hbefore)] with q hq
+-        exact ite_eq_left hq.le
++        exact if_pos hq.le
+       exact (hFp.congr_of_eventuallyEq hlocal).contDiffWithinAt
+   · intro x hx
+     by_cases hxe : x ≤ N.endpoint
+     · have hf := hF.holomorphic x ⟨hx,hxe.trans_lt hXR⟩
+-      simpa only [attach,ite_eq_left hxe] using hf
++      simpa only [attach,if_pos hxe] using hf
+     · have hg := hG.holomorphic (N.logTime x) (mem_univ _)
+-      simpa only [attach,ite_eq_right hxe,logPoint] using hg
++      simpa only [attach,if_neg hxe,logPoint] using hg
+ 
+ /-- An explicit natural extension, including the positivity neighborhood
+ needed by the logarithm. It is constructed from the coefficient series below. -/
+@@ -653,8 +654,8 @@
+     (x : ℝ) {η : ℝ} (hη : η ∈ ReferencePath.parameterInterval) :
+     E.refF δ (x,(η : ℂ)) = (N.refF δ (x,η) : ℂ) := by
+   by_cases hx : x ≤ N.endpoint
+-  · simp only [refF,attach,ite_eq_left hx,ReferencePath.Input.refF,E.f_real]
+-  · simp only [refF,attach,ite_eq_right hx,ReferencePath.Input.refF,logPoint]
++  · simp only [refF,attach,if_pos hx,ReferencePath.Input.refF,E.f_real]
++  · simp only [refF,attach,if_neg hx,ReferencePath.Input.refF,logPoint]
+     rw [E.refLog_real hδ hδT _ hη,Complex.ofReal_exp]
+     rfl
+ 
+@@ -662,34 +663,34 @@
+     (x : ℝ) {η : ℝ} (hη : η ∈ ReferencePath.parameterInterval) :
+     E.refU δ (x,(η : ℂ)) = (N.refU δ (x,η) : ℂ) := by
+   by_cases hx : x ≤ N.endpoint
+-  · simp only [refU,attach,ite_eq_left hx,ReferencePath.Input.refU,E.U_real]
+-  · simp only [refU,attach,ite_eq_right hx,ReferencePath.Input.refU,logPoint]
++  · simp only [refU,attach,if_pos hx,ReferencePath.Input.refU,E.U_real]
++  · simp only [refU,attach,if_neg hx,ReferencePath.Input.refU,logPoint]
+     exact E.refAxial_real hδ hδT _ hη
+ 
+ theorem actF_real {δ : ℝ} (hδ : 0 < δ) (hδT : 2*δ < ReferencePath.rampLimit)
+     (T κ x : ℝ) {η : ℝ} (hη : η ∈ ReferencePath.parameterInterval) :
+     E.actF T κ δ (x,(η : ℂ)) = (StressActivation.FromReference.f N T κ δ (x,η) : ℂ) := by
+   by_cases hx : x ≤ N.endpoint
+-  · simp only [actF,attach,ite_eq_left hx,StressActivation.FromReference.f,ReferencePath.Input.refF,E.f_real]
+-  · simp only [actF,attach,ite_eq_right hx,StressActivation.FromReference.f,logPoint,StressActivation.activatedAngular]
++  · simp only [actF,attach,if_pos hx,StressActivation.FromReference.f,ReferencePath.Input.refF,E.f_real]
++  · simp only [actF,attach,if_neg hx,StressActivation.FromReference.f,logPoint,StressActivation.activatedAngular]
+     rw [E.actLog_real hδ hδT T κ _ hη,Complex.ofReal_exp]
+ 
+ theorem actU_real {δ : ℝ} (hδ : 0 < δ) (hδT : 2*δ < ReferencePath.rampLimit)
+     (T κ x : ℝ) {η : ℝ} (hη : η ∈ ReferencePath.parameterInterval) :
+     E.actU T κ δ (x,(η : ℂ)) = (StressActivation.FromReference.U N T κ δ (x,η) : ℂ) := by
+   by_cases hx : x ≤ N.endpoint
+-  · simp only [actU,attach,ite_eq_left hx,StressActivation.FromReference.U,ReferencePath.Input.refU,E.U_real]
+-  · simp only [actU,attach,ite_eq_right hx,StressActivation.FromReference.U,logPoint]
++  · simp only [actU,attach,if_pos hx,StressActivation.FromReference.U,ReferencePath.Input.refU,E.U_real]
++  · simp only [actU,attach,if_neg hx,StressActivation.FromReference.U,logPoint]
+     exact E.actAxial_real hδ hδT T κ _ hη
+ 
+ theorem actF_ne_zero (T κ δ : ℝ) {p : CPoint} (hx : 0 ≤ p.1) (hz : p.2 ∈ Ω) :
+     E.actF T κ δ p ≠ 0 := by
+   by_cases he : p.1 ≤ N.endpoint
+   · have hp := E.initial_half p.1 ⟨hx,he⟩ p.2 hz
+-    rw [actF,attach,ite_eq_left he]
++    rw [actF,attach,if_pos he]
+     intro hn
+     simp only [hn,Complex.zero_re,lt_self_iff_false] at hp
+-  · simp only [actF,attach,ite_eq_right he]
++  · simp only [actF,attach,if_neg he]
+     exact Complex.exp_ne_zero _
+ 
+ end NaturalExtension
+--- a/NavierStokes/ActiveAnnulusWeight.lean
++++ b/NavierStokes/ActiveAnnulusWeight.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActivationCone
+ import NavierStokes.FlatCutoff
+ import NavierStokes.UniformCone
+@@ -113,19 +114,19 @@
+ 
+ theorem radialWeight_zero_left (c b : ℝ) {a X : ℝ} (hX : X ≤ Real.exp a) : radialWeight c a b X = 0 := by
+   by_cases hx : 0 < X
+-  · rw [radialWeight,ite_eq_left hx]
++  · rw [radialWeight,if_pos hx]
+     exact weight_zero_left c b ((Real.log_le_iff_le_exp hx).2 hX)
+-  · exact ite_eq_right hx
++  · exact if_neg hx
+ 
+ theorem radialWeight_zero_right (c a : ℝ) {b X : ℝ} (hX : Real.exp b ≤ X) : radialWeight c a b X = 0 := by
+   have hx : 0 < X := (Real.exp_pos b).trans_le hX
+-  rw [radialWeight,ite_eq_left hx]
++  rw [radialWeight,if_pos hx]
+   exact weight_zero_right c a ((Real.le_log_iff_exp_le hx).2 hX)
+ 
+ theorem radialWeight_pos {c a b X : ℝ} (hX : X ∈ Ioo (Real.exp a) (Real.exp b)) :
+     0 < radialWeight c a b X := by
+   have hx : 0 < X := (Real.exp_pos a).trans hX.1
+-  rw [radialWeight,ite_eq_left hx]
++  rw [radialWeight,if_pos hx]
+   exact weight_pos ⟨(Real.lt_log_iff_exp_lt hx).2 hX.1,(Real.log_lt_iff_lt_exp hx).2 hX.2⟩
+ 
+ theorem radialWeight_smooth {c : ℝ} (hc : 0 < c) (a b : ℝ) : ContDiff ℝ ∞ (radialWeight c a b) := by
+@@ -135,7 +136,7 @@
+   · have hs := (weight_smooth hc a b).contDiffAt.comp X (Real.contDiffAt_log.mpr hx.ne')
+     have he : radialWeight c a b =ᶠ[𝓝 X] (fun x => weight c a b (Real.log x)) := by
+       filter_upwards [Ioi_mem_nhds hx] with x hxp
+-      exact ite_eq_left hxp
++      exact if_pos hxp
+     exact hs.congr_of_eventuallyEq he
+   · have hlow : X < Real.exp a := (le_of_not_gt hx).trans_lt (Real.exp_pos a)
+     have he : radialWeight c a b =ᶠ[𝓝 X] (fun _ => 0) := by
+@@ -626,7 +627,7 @@
+         (n.factorial : ℝ) * (A * weight c a b (Real.log X) /
+           edgeDistance a b (Real.log X)^N) * D^n := hh
+     _ = C * radialWeight c a b X / edgeDistance a b (Real.log X)^N := by
+-      rw [radialWeight,ite_eq_left hXp]
++      rw [radialWeight,if_pos hXp]
+       dsimp [C]
+       ring
+ 
+@@ -636,7 +637,7 @@
+     {p : E} (hp : p ∈ K) {X : ℝ} (hX : X ∈ Ioo (Real.exp a) (Real.exp b)) :
+     m * radialWeight c a b X ≤ ‖radialPullback T (p,X)‖ := by
+   have hXp : 0 < X := (Real.exp_pos a).trans hX.1
+-  rw [radialWeight,ite_eq_left hXp]
++  rw [radialWeight,if_pos hXp]
+   exact hlower p hp (Real.log X)
+     ⟨(Real.lt_log_iff_exp_lt hXp).2 hX.1,(Real.log_lt_iff_lt_exp hXp).2 hX.2⟩
+ 
+--- a/NavierStokes/ActualCarrierTransportBase.lean
++++ b/NavierStokes/ActualCarrierTransportBase.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActualCarrierGeometry
+ 
+ /-!
+@@ -230,12 +231,12 @@
+       (p,Y) ∈ canonicalSourceRegion l n := by
+   classical
+   by_cases hn : Ordered l n
+-  · simpa only [canonicalSourceRegion, activeSlowCore, ite_eq_left hn, sourceRegion] using
++  · simpa only [canonicalSourceRegion, activeSlowCore, if_pos hn, sourceRegion] using
+       labelCarrier_iff_sourceRegion l n hn p Y
+   · have hnot : associatedPoint p Y ∉ labelCarrier l n :=
+       fun hc => hn (ordered_of_carrier hN l n hp hc)
+     simp only [hnot, canonicalSourceRegion, ActualGaussianCoverage.sourceRegion,
+-      activeSlowCore, ite_eq_right hn, mem_inter_iff, mem_preimage, mem_empty_iff_false, false_and]
++      activeSlowCore, if_neg hn, mem_inter_iff, mem_preimage, mem_empty_iff_false, false_and]
+ 
+ noncomputable def cutoff (l : Index B N0) (n : ℕ) : Plane → ℝ :=
+   (fun z => (clockWindow l.1).cutoff z *
+--- a/NavierStokes/ActualGaussianCoverage.lean
++++ b/NavierStokes/ActualGaussianCoverage.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ScaledActualParticularControl
+ import NavierStokes.LocalizedGaussianBounds
+ 
+@@ -56,7 +57,7 @@
+   have htheta : c * v / L ∈ Icc (0 : ℝ) 1 :=
+     ⟨div_nonneg hcv.1 hL.le, (div_le_one hL).mpr hcv.2⟩
+   have hb := GaussianTailFlat.referenceSlotEnvelope_bound hlam hu hL (c * v / L)
+-  rw [GaussianTailFlat.referenceSlotEnvelope, ite_eq_left htheta] at hb
++  rw [GaussianTailFlat.referenceSlotEnvelope, if_pos htheta] at hb
+   have htime : L * (c * v / L) = c * v := by field_simp
+   rw [htime] at hb
+   change referenceP lam u L (c * v) ≤ Real.exp
+--- a/NavierStokes/ActualInitialExcluded.lean
++++ b/NavierStokes/ActualInitialExcluded.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.GaugeExcludedBounds
+ import NavierStokes.ActualBaseResidual
+ import NavierStokes.GlobalBaseError
+@@ -700,7 +701,7 @@
+     intro n i x _ hi
+     by_cases hn : near i.1 n
+     · exact Or.inl ⟨hn, hi⟩
+-    · exact Or.inr (Filter.Eventually.of_forall (fun _ => ite_eq_right hn))
++    · exact Or.inr (Filter.Eventually.of_forall (fun _ => if_neg hn))
+   exact hlarge.to_uniformLocalJets
+ 
+ theorem periodizedGaussian_all_gains (a β : ℝ) :
+@@ -712,9 +713,9 @@
+     by_cases hn : near l n
+     · have hf : nativeGaussian l (copyPoint l n k x) ≠ 0 := by
+         intro hz
+-        exact hx (by simp only [copied, ite_eq_left hn, hz, smul_zero])
++        exact hx (by simp only [copied, if_pos hn, hz, smul_zero])
+       exact nativeGaussian_core l _ hf
+-    · exact (hx (by simp only [copied, ite_eq_right hn])).elim
++    · exact (hx (by simp only [copied, if_neg hn])).elim
+   · exact copiedGaussian_all_gains a β
+ 
+ end NativeGaussianBounds
+@@ -928,9 +929,9 @@
+     by_cases hn : near l n
+     · have hg : nativeGaussian l (copyPoint l n k y) ≠ 0 := by
+         intro hz
+-        exact hy (by simp only [copied, ite_eq_left hn, hz, smul_zero])
++        exact hy (by simp only [copied, if_pos hn, hz, smul_zero])
+       exact nativeGaussian_core l _ hg
+-    · exact (hy (by simp only [copied, ite_eq_right hn])).elim
++    · exact (hy (by simp only [copied, if_neg hn])).elim
+   by_cases hn : near l n
+   · by_cases hc : ∃ k, x ∈ (copyCells l).carrier n k
+     · obtain ⟨k, hk⟩ := hc
+@@ -941,7 +942,7 @@
+         exact hk
+       rw [(chartGaussian_germ l n k hactual).eq_of_nhds, hpoint]
+       exact (PeriodizedWaveBounds.copySum_germ (copyCells l) n
+-        (copied a nativeGaussian l n) hs hk).eq_of_nhds.trans (ite_eq_left hn)
++        (copied a nativeGaussian l n) hs hk).eq_of_nhds.trans (if_pos hn)
+     · have hactual : ∀ k, (ActualPrimaryDynamics.copyPoint l.1 l.2 n k
+           (ActualSignedGeometry.meanEquiv x, θ)).2 ∉ (ActualPrimary.clockWindow l.2).core := by
+         intro k hk
+@@ -953,8 +954,8 @@
+   · have hzero : (ActualPrimary.chartCoefficients l.1 l.2).amplitude n
+         (ActualSignedGeometry.meanEquiv x, θ) = 0 := by
+       rw [← periodized_velocity_eq l n hx θ]
+-      simp only [periodized, PeriodizedWaveBounds.copySum, copied, ite_eq_right hn, tsum_zero]
+-    simp only [periodized, PeriodizedWaveBounds.copySum, copied, ite_eq_right hn, tsum_zero,
++      simp only [periodized, PeriodizedWaveBounds.copySum, copied, if_neg hn, tsum_zero]
++    simp only [periodized, PeriodizedWaveBounds.copySum, copied, if_neg hn, tsum_zero,
+       chartGaussian, LinearWaveBounds.excludedSlotError, hzero, Pi.zero_apply, smul_zero, add_zero]
+ 
+ /-- The actual initialized Gaussian coefficient, uniformly in every
+--- a/NavierStokes/ActualInitialization.lean
++++ b/NavierStokes/ActualInitialization.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActualInitialMeanEquation
+ import NavierStokes.ActualPrimaryDynamics
+ import NavierStokes.ActualInitialExcluded
+@@ -1029,7 +1030,7 @@
+   · apply (fullNormal_slice_local B N0 i).congr_germ
+     intro n l x hx hc
+     filter_upwards [strip.isOpen_domain.mem_nhds hx] with y hy
+-    rw [slowNormal_component l n hy, ite_eq_right hi]
++    rw [slowNormal_component l n hy, if_neg hi]
+ 
+ theorem frequency_local (B N0 : ℕ) :
+     LocalizedWaveBounds.LocalUnweighted strip meanControlCell (-(1/2 : ℝ))
+--- a/NavierStokes/ActualMeanPhysicalData.lean
++++ b/NavierStokes/ActualMeanPhysicalData.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActualInitialCoherence
+ import NavierStokes.ActualInitialMean
+ import NavierStokes.CycleStateCoherence
+@@ -136,7 +137,7 @@
+     A.physical U degree f z = ChartScales.Q n ^ (-degree) * f n (A.chart n z) := by
+   classical
+   have hz : ∃ n, A.Valid U z n := ⟨n, hn⟩
+-  rw [Atlas.physical, dite_eq_left hz]
++  rw [Atlas.physical, dif_pos hz]
+   exact A.values_eq H (Classical.choose_spec hz) hn
+ 
+ /-- The physical field is constructed from overlapping valid bands. No
+@@ -844,8 +845,8 @@
+   classical
+   funext z
+   by_cases hz : ∃ n, A.Valid U z n
+-  · simp only [Atlas.physical, dite_eq_left hz, Pi.add_apply, mul_add]
+-  · simp only [Atlas.physical, dite_eq_right hz, Pi.add_apply, zero_add]
++  · simp only [Atlas.physical, dif_pos hz, Pi.add_apply, mul_add]
++  · simp only [Atlas.physical, dif_neg hz, Pi.add_apply, zero_add]
+ 
+ theorem Atlas.physical_sub {h : ℝ} {N Δ : ℕ} (A : Atlas h N Δ)
+     (U : Set Plane) (d : ℝ) (f g : Scalar) :
+@@ -853,8 +854,8 @@
+   classical
+   funext z
+   by_cases hz : ∃ n, A.Valid U z n
+-  · simp only [Atlas.physical, dite_eq_left hz, Pi.sub_apply, mul_sub]
+-  · simp only [Atlas.physical, dite_eq_right hz, Pi.sub_apply, sub_self]
++  · simp only [Atlas.physical, dif_pos hz, Pi.sub_apply, mul_sub]
++  · simp only [Atlas.physical, dif_neg hz, Pi.sub_apply, sub_self]
+ 
+ noncomputable def initialStreamFamily (B N0 N : ℕ) :=
+   (initialAtlas N).family ((initialTemporal_overlap B N0 N).add (initialRank_overlap B N0 N))
+--- a/NavierStokes/ActualPrimaryBounds.lean
++++ b/NavierStokes/ActualPrimaryBounds.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.CorrectionInitialization
+ import NavierStokes.LocalizedWaveBounds
+ import NavierStokes.UniformBlockBounds
+@@ -319,9 +320,9 @@
+   · intro l n k x hx hk
+     by_cases hn : near l n
+     · rw [show copied a f l n k = fun y => coefficientScale a l n • f l (copyPoint l n k y) from
+-        funext (fun y => ite_eq_left hn)]
++        funext (fun y => if_pos hn)]
+       exact (hs l n k x hx).const_smul (coefficientScale a l n)
+-    · rw [show copied a f l n k = fun _ => 0 from funext (fun _ => ite_eq_right hn)]
++    · rw [show copied a f l n k = fun _ => 0 from funext (fun _ => if_neg hn)]
+       exact contDiffAt_const
+   · intro m
+     obtain ⟨C, hC, p, hb⟩ := hf.bound m
+@@ -369,7 +370,7 @@
+             dsimp [A]
+             ring
+       rw [show copied a f l n k = fun y => coefficientScale a l n • f l (copyPoint l n k y) from
+-        funext (fun y => ite_eq_left hn)]
++        funext (fun y => if_pos hn)]
+       rw [iteratedFDeriv_const_smul_apply' ((hs l n k x hx).of_le (nat_le_infty j)),
+         norm_smul (coefficientScale a l n) (iteratedFDeriv ℝ j (fun y => f l (copyPoint l n k y)) x),
+         Real.norm_of_nonneg (coefficientScale_pos a l n).le]
+@@ -400,7 +401,7 @@
+             (Real.sqrt (nativeStrip.zeta x) * envelope l n x) := by gcongr
+         _ = majorant nativeStrip (fun n x => Real.sqrt (nativeStrip.zeta x) * envelope l n x) α
+             (C * 25 ^ p * copyCost ^ m * A) (p + m) n x := by unfold majorant; ring
+-    · rw [show copied a f l n k = fun _ => 0 from funext (fun _ => ite_eq_right hn), iteratedFDeriv_fun_zero]
++    · rw [show copied a f l n k = fun _ => 0 from funext (fun _ => if_neg hn), iteratedFDeriv_fun_zero]
+       have hc : 0 ≤ C * 25 ^ p * copyCost ^ m * A := by positivity
+       simpa only [Pi.zero_apply, norm_zero] using majorant_nonneg nativeStrip
+         (fun n x => Real.sqrt (nativeStrip.zeta x) * envelope l n x) α hc
+@@ -473,11 +474,11 @@
+     by_cases hn : near l n
+     · have hfn : f l (copyPoint l n k x) ≠ 0 := by
+         intro hz
+-        exact hx (by simp only [copied, ite_eq_left hn, hz, smul_zero])
++        exact hx (by simp only [copied, if_pos hn, hz, smul_zero])
+       have hk := hs l (copyPoint l n k x) hfn
+       simp only [copyPoint, ActualSignedGeometry.copyPoint] at hk ⊢
+       exact hk
+-    · exact (hx (by simp only [copied, ite_eq_right hn])).elim
++    · exact (hx (by simp only [copied, if_neg hn])).elim
+   · exact copied_uniformLocalJets hf
+ 
+ theorem periodized_velocity_uniform :
+@@ -595,7 +596,7 @@
+   classical
+   by_cases hn : near l n
+   · rw [ActualPrimary.chartCoefficients_amplitude_copies l.1 l.2 n (CommonWindow.index_le hn.2)]
+-    simp only [periodized, PeriodizedWaveBounds.copySum, copied, ite_eq_left hn,
++    simp only [periodized, PeriodizedWaveBounds.copySum, copied, if_pos hn,
+       ActualSignedGeometry.meanEquiv.symm_apply_apply, ← tsum_const_smul'']
+     rw [coefficientScale_eq]
+     rfl
+@@ -606,7 +607,7 @@
+             (ActualPrimary.toAbsolute n (ActualSignedGeometry.meanEquiv x)).2) = 0 := by
+       rw [ActualPrimary.nativeSlow_toAbsolute_eq_slowChange]
+       exact (attached_zero_inactive l n hm hn _).1
+-    simp only [periodized, PeriodizedWaveBounds.copySum, copied, ite_eq_right hn, tsum_zero]
++    simp only [periodized, PeriodizedWaveBounds.copySum, copied, if_neg hn, tsum_zero]
+     simp only [ActualPrimary.chartCoefficients, ActualPrimary.absoluteAmplitude, ActualPrimary.uncutAmplitude,
+       hz, map_zero, tsum_zero, smul_zero]
+ 
+@@ -618,7 +619,7 @@
+   classical
+   by_cases hn : near l n
+   · rw [ActualPrimary.chartCoefficients_pressure_copies l.1 l.2 n (CommonWindow.index_le hn.2)]
+-    simp only [periodized, PeriodizedWaveBounds.copySum, copied, ite_eq_left hn,
++    simp only [periodized, PeriodizedWaveBounds.copySum, copied, if_pos hn,
+       ActualSignedGeometry.meanEquiv.symm_apply_apply, ← tsum_const_smul'']
+     rw [coefficientScale_eq]
+     rfl
+@@ -629,7 +630,7 @@
+             (ActualPrimary.toAbsolute n (ActualSignedGeometry.meanEquiv x)).2) = 0 := by
+       rw [ActualPrimary.nativeSlow_toAbsolute_eq_slowChange]
+       exact (attached_zero_inactive l n hm hn _).2
+-    simp only [periodized, PeriodizedWaveBounds.copySum, copied, ite_eq_right hn, tsum_zero]
++    simp only [periodized, PeriodizedWaveBounds.copySum, copied, if_neg hn, tsum_zero]
+     simp only [ActualPrimary.chartCoefficients, ActualPrimary.absolutePressure, ActualPrimary.uncutPressure,
+       hz, tsum_zero, smul_zero]
+ 
+@@ -793,7 +794,7 @@
+       ActualPrimary.chartCutoff l.1 l.2 n (ActualSignedGeometry.meanEquiv x, θ) • periodized a f l n x := by
+   classical
+   by_cases hn : near l n
+-  · simp only [periodized, PeriodizedWaveBounds.copySum, copied, ite_eq_left hn]
++  · simp only [periodized, PeriodizedWaveBounds.copySum, copied, if_pos hn]
+     rw [← tsum_const_smul'']
+     apply tsum_congr
+     intro k
+@@ -801,7 +802,7 @@
+     · simp only [hz, smul_zero]
+     · rw [gaussian_on_copy l n hn k x θ (hs l _ hz)]
+       exact smul_comm _ _ _
+-  · simp only [periodized, PeriodizedWaveBounds.copySum, copied, ite_eq_right hn, tsum_zero, smul_zero]
++  · simp only [periodized, PeriodizedWaveBounds.copySum, copied, if_neg hn, tsum_zero, smul_zero]
+ 
+ theorem chart_cut_amplitude_uniform :
+     LabelSumBounds.UniformWaveClass (HarmonicWaveInteraction.productStrip strip) fullEnvelope (1 / 2)
+@@ -879,7 +880,7 @@
+       refine ⟨k, ?_⟩
+       simp only [ActualPrimary.length_sign l.1 l.2] at hk
+       exact hk
+-    simp only [envelope, WaveEnvelopeTransport.copyEnvelope, ite_eq_right (hz _), tsum_zero, zero_le_one]
++    simp only [envelope, WaveEnvelopeTransport.copyEnvelope, if_neg (hz _), tsum_zero, zero_le_one]
+ 
+ theorem fullEnvelope_nonneg (l : SignedLabel B N0) (n : ℕ) (x : ActualPrimary.FullPoint) :
+     0 ≤ fullEnvelope l n x := envelope_nonneg l n _
+@@ -1542,11 +1543,11 @@
+   by_cases hn : near l n
+   · have hfn : f l (copyPoint l n k x) ≠ 0 := by
+       intro hz
+-      exact hx (by simp only [copied, ite_eq_left hn, hz, smul_zero])
++      exact hx (by simp only [copied, if_pos hn, hz, smul_zero])
+     have hk := hs l (copyPoint l n k x) hfn
+     simp only [copyPoint, ActualSignedGeometry.copyPoint] at hk ⊢
+     exact hk
+-  · exact (hx (by simp only [copied, ite_eq_right hn])).elim
++  · exact (hx (by simp only [copied, if_neg hn])).elim
+ 
+ theorem cut_native_velocity_support (l : SignedLabel B N0) (x : Native)
+     (hx : cutNativeVelocity l x ≠ 0) : x.2 ∈ (ActualPrimary.clockWindow l.2).core := by
+@@ -1631,7 +1632,7 @@
+           rw [hay]
+           change PeriodizedWaveBounds.copySum _ (nativeOfFull y) = _
+           rw [hgy]
+-          simp only [copied, ite_eq_left hn]
++          simp only [copied, if_pos hn]
+           change coefficientScale (CoordinateAlgebra.A ActualPrimary.h) l n •
+             cutNativeVelocity l (fullCopy l n k y) = 0
+           rw [hzy, smul_zero]
+@@ -1641,7 +1642,7 @@
+           rw [hpy]
+           change PeriodizedWaveBounds.copySum _ (nativeOfFull y) = _
+           rw [hgy]
+-          simp only [copied, ite_eq_left hn]
++          simp only [copied, if_pos hn]
+           change coefficientScale (2 * CoordinateAlgebra.A ActualPrimary.h) l n •
+             cutNativePressure l (fullCopy l n k y) = 0
+           rw [hzy, smul_zero]
+@@ -1656,9 +1657,9 @@
+   · right
+     constructor
+     · filter_upwards [ha] with y hy
+-      simpa only [periodized, PeriodizedWaveBounds.copySum, copied, ite_eq_right hn, tsum_zero] using hy
++      simpa only [periodized, PeriodizedWaveBounds.copySum, copied, if_neg hn, tsum_zero] using hy
+     · filter_upwards [hp] with y hy
+-      simpa only [periodized, PeriodizedWaveBounds.copySum, copied, ite_eq_right hn, tsum_zero] using hy
++      simpa only [periodized, PeriodizedWaveBounds.copySum, copied, if_neg hn, tsum_zero] using hy
+ 
+ end ActualSupportCover
+ 
+--- a/NavierStokes/ActualPrimaryCoherence.lean
++++ b/NavierStokes/ActualPrimaryCoherence.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.CorrectionInitialization
+ import NavierStokes.PhysicalCurlCovariance
+ import NavierStokes.TemporalStateCoherence
+@@ -1786,7 +1787,7 @@
+     have hc' : ¬∃ j : PolarCharts.Index,
+         PhysicalGraphBounds.radialProjection (z.1,CylindricalResidual.chart z.2) ∈ PolarCharts.chartDomain a j := by
+       simpa only [he] using hc
+-    rw [PhysicalCurlCovariance.globalCartesianPotential,dite_eq_right hc',hzero z hz]
++    rw [PhysicalCurlCovariance.globalCartesianPotential,dif_neg hc',hzero z hz]
+     have hp : AxisymmetricResidual.pack 0 0 0 = (0 : ProblemStatement.Space) := by
+       ext i
+       fin_cases i <;> simp
+--- a/NavierStokes/ActualSignedExterior.lean
++++ b/NavierStokes/ActualSignedExterior.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActualSignedPhysicalBinding
+ import NavierStokes.ActualCycleParameters
+ import NavierStokes.DependentSignedPhysicalFamily
+@@ -197,9 +198,9 @@
+   change ((family s).copyAt (fun L => ActualSignedPhysicalData.potentialFamily
+     slots outgoing.data.h_pos.le ((family s).singleton L) i) L).gap L = 0
+   by_cases hL : L ∈ (family s).active
+-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hL]
++  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dif_pos hL]
+     rfl
+-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hL]
++  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dif_neg hL]
+     rfl
+ 
+ theorem pressure_gap (L : BandLabel) :
+@@ -208,9 +209,9 @@
+   change ((family s).copyAt (fun L => ActualSignedPhysicalData.pressureFamily
+     slots outgoing.data.h_pos.le ((family s).singleton L)) L).gap L = 0
+   by_cases hL : L ∈ (family s).active
+-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hL]
++  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dif_pos hL]
+     rfl
+-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hL]
++  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dif_neg hL]
+     rfl
+ 
+ theorem potential_amplitude_zero (i : Fin 3) (I : WaveIndex 1) (k : TorusInverse.Frequency)
+@@ -231,7 +232,7 @@
+     rcases primary_mask_or_target_zero (actualLabel L) I.1.val.1 I.1.val.1 hw hout with hz | hz
+     · exact hm hz
+     · exact ht hz
+-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hL]
++  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dif_neg hL]
+     rfl
+ 
+ theorem pressure_amplitude_zero (I : WaveIndex 1) (k : TorusInverse.Frequency)
+@@ -252,7 +253,7 @@
+     rcases primary_mask_or_target_zero (actualLabel L) I.1.val.1 I.1.val.1 hw hout with hz | hz
+     · exact hm hz
+     · exact ht hz
+-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hL]
++  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dif_neg hL]
+     rfl
+ 
+ theorem potential_term_zero (i : Fin 3) (I : WaveIndex 1) (k : TorusInverse.Frequency)
+--- a/NavierStokes/ActualSignedFamilySupport.lean
++++ b/NavierStokes/ActualSignedFamilySupport.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.PositiveTimeSignedData
+ 
+ /-!
+@@ -31,8 +32,8 @@
+       f.copyAt (fun l => PositiveTimeCopyFamily.gate (copies l)) L := by
+   classical
+   by_cases hL : L ∈ f.active
+-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hL]
+-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hL, gate_zeroCopies]
++  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dif_pos hL]
++  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dif_neg hL, gate_zeroCopies]
+ 
+ private theorem gate_diagonal {H : ℕ} {K : Type*}
+     (f : BandLabel → CopyFamily H K) :
+@@ -170,14 +171,14 @@
+     (fun L => ActualSignedPhysicalData.potentialFamily slots outgoing.data.h_pos.le
+       ((ActualSignedExterior.family s).singleton L) i) I.1).amplitude k I x ≠ 0 at hne
+   by_cases hI : I.1 ∈ (ActualSignedExterior.family s).active
+-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hI] at hne
++  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dif_pos hI] at hne
+     exact PositiveTimeSignedData.potential_source_domain slots outgoing.data.h_pos.le
+       ((ActualSignedExterior.family s).singleton ⟨I.1.val, I.1.property, hI⟩)
+       (PositiveTimeSignedData.singletonLocalization s ⟨I.1.val, I.1.property, hI⟩)
+       outgoing.data.h_pos outgoing.data.h_lt_half
+       (PrimaryTargetBounds.leftRadius_pos nominal)
+       (PrimaryTargetBounds.rightRadius_pos nominal) i k I x hx hne
+-  · exact (hne (by simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hI,
++  · exact (hne (by simp only [DependentSignedPhysicalFamily.Family.copyAt, dif_neg hI,
+       DependentSignedPhysicalFamily.zeroCopies])).elim
+ 
+ theorem pressure_source_domain (k : TorusInverse.Frequency)
+@@ -192,14 +193,14 @@
+     (fun L => ActualSignedPhysicalData.pressureFamily slots outgoing.data.h_pos.le
+       ((ActualSignedExterior.family s).singleton L)) I.1).amplitude k I x ≠ 0 at hne
+   by_cases hI : I.1 ∈ (ActualSignedExterior.family s).active
+-  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hI] at hne
++  · simp only [DependentSignedPhysicalFamily.Family.copyAt, dif_pos hI] at hne
+     exact PositiveTimeSignedData.pressure_source_domain slots outgoing.data.h_pos.le
+       ((ActualSignedExterior.family s).singleton ⟨I.1.val, I.1.property, hI⟩)
+       (PositiveTimeSignedData.singletonLocalization s ⟨I.1.val, I.1.property, hI⟩)
+       outgoing.data.h_pos outgoing.data.h_lt_half
+       (PrimaryTargetBounds.leftRadius_pos nominal)
+       (PrimaryTargetBounds.rightRadius_pos nominal) k I x hx hne
+-  · exact (hne (by simp only [DependentSignedPhysicalFamily.Family.copyAt, dite_eq_right hI,
++  · exact (hne (by simp only [DependentSignedPhysicalFamily.Family.copyAt, dif_neg hI,
+       DependentSignedPhysicalFamily.zeroCopies])).elim
+ 
+ end NavierStokes.ActualSignedFamilySupport
+--- a/NavierStokes/ActualSignedNativeBounds.lean
++++ b/NavierStokes/ActualSignedNativeBounds.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActualSignedExterior
+ import NavierStokes.ActualSignedOutputBounds
+ import NavierStokes.ActualSignedUnmaskedBounds
+@@ -394,7 +395,7 @@
+   have hm : ActualSignedExterior.bandLabel l ∈
+       ((family P u H hp).singleton (ActualSignedExterior.nativeLabel l)).active := Set.mem_singleton _
+   have hband : (ActualSignedExterior.bandLabel l).val.1 = ActualSignedPhysicalBinding.reference l := rfl
+-  erw [ActualSignedPhysicalData.nativePotentialSource, dite_eq_left hm]
++  erw [ActualSignedPhysicalData.nativePotentialSource, dif_pos hm]
+   simp only [hband]
+   split_ifs with hj
+   · exact (nativePotentialCoefficient_eq P u H hp l k (ActualSignedPhysicalData.nativeCylinder y)).symm
+@@ -413,7 +414,7 @@
+   have hm : ActualSignedExterior.bandLabel l ∈
+       ((family P u H hp).singleton (ActualSignedExterior.nativeLabel l)).active := Set.mem_singleton _
+   have hband : (ActualSignedExterior.bandLabel l).val.1 = ActualSignedPhysicalBinding.reference l := rfl
+-  erw [ActualSignedPhysicalData.nativePressureSource, dite_eq_left hm]
++  erw [ActualSignedPhysicalData.nativePressureSource, dif_pos hm]
+   simp only [hband]
+   split_ifs with hj
+   · exact (nativePressureCoefficient_eq P u H hp l k (ActualSignedPhysicalData.nativeCylinder y)).symm
+@@ -439,7 +440,7 @@
+       if j.val = 1 then g (l, k) n y else 0 := by
+   classical
+   have hL : ActualSignedExterior.bandLabel l ∈ ActualSignedExterior.labels B N0 := ⟨l, rfl⟩
+-  simp only [selection, dite_eq_left hL, true_and]
++  simp only [selection, dif_pos hL, true_and]
+   change (if j.val = 1 then g (ActualSignedExterior.actualLabel (ActualSignedExterior.nativeLabel l), k) n y
+     else 0) = _
+   erw [ActualSignedExterior.actualLabel_nativeLabel]
+@@ -449,7 +450,7 @@
+     (I : ActualSignedPhysicalData.SourceIndex) (n : ℕ) (y : Native)
+     (hL : L ∉ ActualSignedExterior.labels B N0) : selection g ⟨L, I⟩ n y = 0 := by
+   classical
+-  simp only [selection, dite_eq_right hL]
++  simp only [selection, dif_neg hL]
+ 
+ theorem selection_other_label {E : Type*} [Zero E]
+     (g : (Label B N0 × Copy) → ℕ → Native → E) (L : PhysicalWaveSum.BandLabel)
+@@ -465,7 +466,7 @@
+     selection g I n = g (ActualSignedExterior.actualLabel ⟨I.1.val, I.1.property, hL⟩, I.2.2) n := by
+   classical
+   funext y
+-  simp only [selection, dite_eq_left hL, ite_eq_left hI]
++  simp only [selection, dif_pos hL, if_pos hI]
+ 
+ theorem selection_zero_function {E : Type*} [Zero E]
+     (g : (Label B N0 × Copy) → ℕ → Native → E) (I : SourceIndex) (n : ℕ)
+@@ -474,7 +475,7 @@
+   classical
+   funext y
+   rcases hz with hL | hI
+-  · simp only [selection, dite_eq_right hL]
++  · simp only [selection, dif_neg hL]
+   · by_cases hL : I.1 ∈ ActualSignedExterior.labels B N0 <;> simp [selection, hL, hI]
+ 
+ theorem selection_uniform {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@@ -541,10 +542,10 @@
+     (fun K => ActualSignedPhysicalData.nativePotentialSource slots outgoing.data.h_pos.le
+       ((family P u H hp).singleton K)) L) I n y = 0
+   by_cases hL : L ∈ (family (N0 := N0) P u H hp).active
+-  · simp only [DependentSignedPhysicalFamily.Family.valueAt, dite_eq_left hL]
++  · simp only [DependentSignedPhysicalFamily.Family.valueAt, dif_pos hL]
+     have hm : I.1.1 ∉ ((family P u H hp).singleton ⟨L.val, L.property, hL⟩).active := by
+       simpa only [DependentSignedPhysicalFamily.Family.singleton_active, Set.mem_singleton_iff] using hI
+-    erw [ActualSignedPhysicalData.nativePotentialSource, dite_eq_right hm]
++    erw [ActualSignedPhysicalData.nativePotentialSource, dif_neg hm]
+   · rw [DependentSignedPhysicalFamily.Family.valueAt_inactive _ _ hL]
+     rfl
+ 
+@@ -556,10 +557,10 @@
+     (fun K => ActualSignedPhysicalData.nativePressureSource slots outgoing.data.h_pos.le
+       ((family P u H hp).singleton K)) L) I n y = 0
+   by_cases hL : L ∈ (family (N0 := N0) P u H hp).active
+-  · simp only [DependentSignedPhysicalFamily.Family.valueAt, dite_eq_left hL]
++  · simp only [DependentSignedPhysicalFamily.Family.valueAt, dif_pos hL]
+     have hm : I.1.1 ∉ ((family P u H hp).singleton ⟨L.val, L.property, hL⟩).active := by
+       simpa only [DependentSignedPhysicalFamily.Family.singleton_active, Set.mem_singleton_iff] using hI
+-    erw [ActualSignedPhysicalData.nativePressureSource, dite_eq_right hm]
++    erw [ActualSignedPhysicalData.nativePressureSource, dif_neg hm]
+   · rw [DependentSignedPhysicalFamily.Family.valueAt_inactive _ _ hL]
+     rfl
+ 
+@@ -577,14 +578,14 @@
+       · simp only [hj, true_and, ite_true]
+         by_cases hn : n = ActualSignedPhysicalBinding.reference l
+         · subst n
+-          rw [ite_eq_left rfl]
++          rw [if_pos rfl]
+           change _ = ActualSignedUnmaskedBounds.ownField _ (l, k)
+             (ActualSignedUnmaskedBounds.reference l) (nativeToCommon l y)
+           rw [ActualSignedUnmaskedBounds.ownField_reference
+             (fun l k n => ActualSignedOutputBounds.localPotential (request (B := B) P u) l n k) (l, k),
+             nativeToCommon_eq]
+           exact (localPotential_reference l P u H hp k (ActualSignedPhysicalData.nativeCylinder y)).symm
+-        · rw [ite_eq_right hn]
++        · rw [if_neg hn]
+           change _ = ActualSignedUnmaskedBounds.ownField _ (l, k) n (nativeToCommon l y)
+           rw [ActualSignedUnmaskedBounds.ownField_other _ _ hn]
+       · simp only [hj, false_and, ite_false]
+@@ -607,14 +608,14 @@
+       · simp only [hj, true_and, ite_true]
+         by_cases hn : n = ActualSignedPhysicalBinding.reference l
+         · subst n
+-          rw [ite_eq_left rfl]
++          rw [if_pos rfl]
+           change _ = ActualSignedUnmaskedBounds.ownField _ (l, k)
+             (ActualSignedUnmaskedBounds.reference l) (nativeToCommon l y)
+           rw [ActualSignedUnmaskedBounds.ownField_reference
+             (fun l k n => ((ActualSignedOutputBounds.copies (request (B := B) P u) l).localized k).pressure n) (l, k),
+             nativeToCommon_eq]
+           exact (localPressure_reference l P u H hp k (ActualSignedPhysicalData.nativeCylinder y)).symm
+-        · rw [ite_eq_right hn]
++        · rw [if_neg hn]
+           change _ = ActualSignedUnmaskedBounds.ownField _ (l, k) n (nativeToCommon l y)
+           rw [ActualSignedUnmaskedBounds.ownField_other _ _ hn]
+       · simp only [hj, false_and, ite_false]
+--- a/NavierStokes/ActualSignedNativeProfiles.lean
++++ b/NavierStokes/ActualSignedNativeProfiles.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActualSignedExterior
+ 
+ /-!
+@@ -46,7 +47,7 @@
+     region B N0 L = (ActualSignedPhysicalBinding.domain
+       (ActualSignedExterior.actualLabel L)).carrier 0 := by
+   classical
+-  simp only [region, dite_eq_left L.mem]
++  simp only [region, dif_pos L.mem]
+ 
+ noncomputable def profilePair (B : ℕ) (n : ℕ) (p : Slow) : ℝ × ℝ :=
+   (PrimaryGeometryAssembly.frequency ActualPrimary.certificate ActualPrimary.modulation
+@@ -72,12 +73,12 @@
+       have hb := ActualSignedExterior.actualLabel_reference L
+       change BaseChartJets.cellBand (ActualSignedExterior.actualLabel L).1 = I.2.val.1 at hb
+       have hs := hfg.smooth (ActualSignedExterior.actualLabel L).1
+-      simpa only [profileDomain, PhysicalCopyBounds.copyBandDomain, region, dite_eq_left hI,
++      simpa only [profileDomain, PhysicalCopyBounds.copyBandDomain, region, dif_pos hI,
+         ActualSignedPhysicalBinding.domain, ActualParticularStageControls.reindexDomain,
+         profilePair, hb, L] using hs
+     · intro p hp
+       have hempty : p ∈ (∅ : Set Slow) := by
+-        simpa only [profileDomain, PhysicalCopyBounds.copyBandDomain, region, dite_eq_right hI] using hp
++        simpa only [profileDomain, PhysicalCopyBounds.copyBandDomain, region, dif_neg hI] using hp
+       exact hempty.elim
+   · intro N
+     obtain ⟨C,hC,m,hm⟩ := hfg.bound N
+@@ -89,12 +90,12 @@
+       change BaseChartJets.cellBand (ActualSignedExterior.actualLabel L).1 = I.2.val.1 at hb
+       have hp' : p ∈ (PrimaryGeometryAssembly.domain ActualPrimary.nominal
+           (ActualPrimary.choice B N0).prepared.N).carrier (ActualSignedExterior.actualLabel L).1 := by
+-        simpa only [profileDomain, PhysicalCopyBounds.copyBandDomain, region, dite_eq_left hI,
++        simpa only [profileDomain, PhysicalCopyBounds.copyBandDomain, region, dif_pos hI,
+           ActualSignedPhysicalBinding.domain, ActualParticularStageControls.reindexDomain, L] using hp
+       have hbound := hm (ActualSignedExterior.actualLabel L).1 j hj p hp'
+       simpa only [profileDomain, PhysicalCopyBounds.copyBandDomain, profilePair,
+         PrimaryGeometryAssembly.domain, PrimaryGeometryAssembly.cellDomain, hb] using hbound
+-    · simp only [profileDomain, PhysicalCopyBounds.copyBandDomain, region, dite_eq_right hI] at hp
++    · simp only [profileDomain, PhysicalCopyBounds.copyBandDomain, region, dif_neg hI] at hp
+       exact hp.elim
+ 
+ noncomputable def liftedSlow (x : LiftPoint) : Slow :=
+@@ -121,7 +122,7 @@
+   by_cases he : K = (L : BandLabel)
+   · subst K
+     have hm : (L : BandLabel) ∈ ((ActualSignedExterior.family s).singleton L).active := Set.mem_singleton _
+-    simp only [ite_true, ActualSignedPhysicalData.extendedCarrier, dite_eq_left hm]
++    simp only [ite_true, ActualSignedPhysicalData.extendedCarrier, dif_pos hm]
+     have hb := ActualSignedExterior.actualLabel_reference L
+     change BaseChartJets.cellBand (ActualSignedExterior.actualLabel L).1 = L.val.1 at hb
+     change profilePair B (BaseChartJets.cellBand (ActualSignedExterior.actualLabel L).1) p =
+@@ -130,7 +131,7 @@
+   · have hm : K ∉ ((ActualSignedExterior.family s).singleton L).active := by
+       change K ∉ {(L : BandLabel)}
+       simpa only [Set.mem_singleton_iff] using he
+-    simp only [ite_eq_right he, ActualSignedPhysicalData.extendedCarrier, dite_eq_right hm,
++    simp only [if_neg he, ActualSignedPhysicalData.extendedCarrier, dif_neg hm,
+       ActualSignedPhysicalData.carrier, Prod.zero_eq_mk]
+ 
+ /-- A single active branch uses the common joint constants; omitted
+@@ -155,15 +156,15 @@
+   · intro I
+     by_cases hI : I.2 = (L : BandLabel)
+     · simpa only [hI, ite_true] using (profile_jets (B := B) (N0 := N0)).smooth I
+-    · simpa only [ite_eq_right hI] using (contDiffOn_const :
++    · simpa only [if_neg hI] using (contDiffOn_const :
+         ContDiffOn ℝ ∞ (fun _ : Slow => (0 : ℝ × ℝ)) ((profileDomain B N0).carrier I))
+   · intro N
+     obtain ⟨C,hC,m,hm⟩ := (profile_jets (B := B) (N0 := N0)).bound N
+     refine ⟨C,hC,m,?_⟩
+     intro I j hj p hp
+     by_cases hI : I.2 = (L : BandLabel)
+-    · simpa only [ite_eq_left hI] using hm I j hj p hp
+-    · simp only [ite_eq_right hI, iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero]
++    · simpa only [if_pos hI] using hm I j hj p hp
++    · simp only [if_neg hI, iteratedFDeriv_fun_zero, Pi.zero_apply, norm_zero]
+       exact mul_nonneg (zero_le_one.trans hC)
+         (pow_nonneg (zero_le_one.trans ((profileDomain B N0).one_le_scale I)) m)
+ 
+@@ -228,11 +229,11 @@
+     simp only [ite_true] at he
+     simp only [DependentSignedPhysicalFamily.Family.potentialCopies,
+       DependentSignedPhysicalFamily.Family.assembled, DependentSignedPhysicalFamily.diagonal,
+-      DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hactive,
++      DependentSignedPhysicalFamily.Family.copyAt, dif_pos hactive,
+       ActualSignedPhysicalData.potentialFamily]
+     exact he.symm
+   · have hempty : p ∈ (∅ : Set Slow) := by
+-      simpa only [profileDomain, PhysicalCopyBounds.copyBandDomain, region, dite_eq_right hI] using hp
++      simpa only [profileDomain, PhysicalCopyBounds.copyBandDomain, region, dif_neg hI] using hp
+     exact hempty.elim
+ 
+ theorem pressure_profiles_jets :
+@@ -250,11 +251,11 @@
+     simp only [ite_true] at he
+     simp only [DependentSignedPhysicalFamily.Family.pressureCopies,
+       DependentSignedPhysicalFamily.Family.assembled, DependentSignedPhysicalFamily.diagonal,
+-      DependentSignedPhysicalFamily.Family.copyAt, dite_eq_left hactive,
++      DependentSignedPhysicalFamily.Family.copyAt, dif_pos hactive,
+       ActualSignedPhysicalData.pressureFamily]
+     exact he.symm
+   · have hempty : p ∈ (∅ : Set Slow) := by
+-      simpa only [profileDomain, PhysicalCopyBounds.copyBandDomain, region, dite_eq_right hI] using hp
++      simpa only [profileDomain, PhysicalCopyBounds.copyBandDomain, region, dif_neg hI] using hp
+     exact hempty.elim
+ 
+ end NavierStokes.ActualSignedNativeProfiles
+--- a/NavierStokes/ActualSignedNativeRegularity.lean
++++ b/NavierStokes/ActualSignedNativeRegularity.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActualWaveRegularityData
+ import NavierStokes.ActualSignedPhysicalBinding
+ import NavierStokes.FlatDyadicExtension
+@@ -298,7 +299,7 @@
+       exact hz l k x hx ho
+     · rw [ownField_other f (l,k) hn]
+   have hh := radial_class_native_smooth l hc hzero (reference l)
+-  simpa only [ownField, ite_eq_left rfl, ite_true] using hh
++  simpa only [ownField, if_pos rfl, ite_true] using hh
+ 
+ variable {request : ℕ → FullPoint → SignedWaveUpdate.Vec2} {β : ℝ}
+   (hR : ∀ q, PeriodizedWaveBounds.UniformLocalJets ActualSignedStageControls.fullStrip
+@@ -355,16 +356,16 @@
+       change I.1.1 ∈ {(L : PhysicalWaveSum.BandLabel)}
+       exact mem_singleton_iff.mpr hL
+     have hv : I.1.1.val = L.val := congrArg Subtype.val hL
+-    erw [ActualSignedPhysicalData.nativePotentialSource, dite_eq_left hm]
++    erw [ActualSignedPhysicalData.nativePotentialSource, dif_pos hm]
+     simp only [hL, true_and]
+     by_cases hi : I.1.2.val = 1 ∧ n = L.val.1
+-    · simp only [ite_eq_left hi]
++    · simp only [if_pos hi]
+       exact native_potential_factor P u H hp L I.2 y
+-    · simp only [ite_eq_right hi]
++    · simp only [if_neg hi]
+   · have hm : I.1.1 ∉ (branch P u H hp L).active := by
+       change I.1.1 ∉ {(L : PhysicalWaveSum.BandLabel)}
+       exact fun h => hL (mem_singleton_iff.mp h)
+-    simp only [ActualSignedPhysicalData.nativePotentialSource, dite_eq_right hm, hL, false_and, ite_false]
++    simp only [ActualSignedPhysicalData.nativePotentialSource, dif_neg hm, hL, false_and, ite_false]
+ 
+ theorem native_pressure_source_factor (L : NativeLabel B N0)
+     (I : ActualSignedPhysicalData.SourceIndex) (n : ℕ) :
+@@ -383,16 +384,16 @@
+       change I.1.1 ∈ {(L : PhysicalWaveSum.BandLabel)}
+       exact mem_singleton_iff.mpr hL
+     have hv : I.1.1.val = L.val := congrArg Subtype.val hL
+-    erw [ActualSignedPhysicalData.nativePressureSource, dite_eq_left hm]
++    erw [ActualSignedPhysicalData.nativePressureSource, dif_pos hm]
+     simp only [hL, true_and]
+     by_cases hi : I.1.2.val = 1 ∧ n = L.val.1
+-    · simp only [ite_eq_left hi]
++    · simp only [if_pos hi]
+       exact native_pressure_factor P u H hp L I.2 y
+-    · simp only [ite_eq_right hi]
++    · simp only [if_neg hi]
+   · have hm : I.1.1 ∉ (branch P u H hp L).active := by
+       change I.1.1 ∉ {(L : PhysicalWaveSum.BandLabel)}
+       exact fun h => hL (mem_singleton_iff.mp h)
+-    simp only [ActualSignedPhysicalData.nativePressureSource, dite_eq_right hm, hL, false_and, ite_false]
++    simp only [ActualSignedPhysicalData.nativePressureSource, dif_neg hm, hL, false_and, ite_false]
+ 
+ omit P u H hp in
+ theorem zero_native_smooth_and_flat :
+--- a/NavierStokes/ActualSignedPhysicalData.lean
++++ b/NavierStokes/ActualSignedPhysicalData.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActualPeriodizedSignedRealization
+ import NavierStokes.ActualSignedGeometry
+ import NavierStokes.PhysicalStageBounds
+@@ -568,7 +569,7 @@
+ 
+ theorem extendedCarrier_active (L : NativeLabel f.active) (k : Frequency) :
+     extendedCarrier (h := h) f L k = selectedCarrier (h := h) f L k := by
+-  simp only [extendedCarrier, dite_eq_left L.mem]
++  simp only [extendedCarrier, dif_pos L.mem]
+ 
+ theorem extendedCarrier_center (L : PhysicalWaveSum.BandLabel) (k : Frequency) :
+     (extendedCarrier (h := h) f L k).center = center (h := h) L.val k := by
+@@ -649,7 +650,7 @@
+   · apply waveMask_support sys I.1.val
+     intro hz
+     apply hx
+-    simp only [potentialFamily, dite_eq_left hL, hz, Complex.ofReal_zero, mul_zero, zero_mul, ite_self]
++    simp only [potentialFamily, dif_pos hL, hz, Complex.ofReal_zero, mul_zero, zero_mul, ite_self]
+   · exact False.elim (hx (by simp [potentialFamily, hL]))
+ 
+ theorem pressure_amplitude_mem (k : Frequency) (I : PhysicalWaveSum.WaveIndex 1) (x : LiftPoint)
+@@ -659,7 +660,7 @@
+   · apply waveMask_support sys I.1.val
+     intro hz
+     apply hx
+-    simp only [pressureFamily, dite_eq_left hL, hz, Complex.ofReal_zero, mul_zero, zero_mul, ite_self]
++    simp only [pressureFamily, dif_pos hL, hz, Complex.ofReal_zero, mul_zero, zero_mul, ite_self]
+   · exact False.elim (hx (by simp [pressureFamily, hL]))
+ 
+ noncomputable def potentialCells (i : Fin 3) : PhysicalCopyBounds.SupportCells (potentialFamily sys hh f i) :=
+@@ -878,7 +879,7 @@
+       PolarCharts.chartDomain a chart := by
+     simpa only [PhysicalGraphBounds.liftXY_physicalLift] using hchart
+   simp only [PhysicalWaveSum.commonWave, commonLift_zero, pressureFamily, positiveIndex,
+-    dite_eq_left L.mem, Int.cast_one, mul_one, ite_true]
++    dif_pos L.mem, Int.cast_one, mul_one, ite_true]
+   rw [← rawPressure_cylinderAt sys hh f G L k ha chart hc]
+   by_cases hz : waveMask sys L.val ((geometry sys L.val 0).coordinates k
+       (PhysicalGraphBounds.physicalLift h L.val.1 w).2) = 0
+@@ -931,7 +932,7 @@
+       PolarCharts.chartDomain a chart := by
+     simpa only [PhysicalGraphBounds.liftXY_physicalLift] using hchart
+   simp only [PhysicalWaveSum.commonWave, commonLift_zero, potentialFamily, positiveIndex,
+-    dite_eq_left L.mem, Int.cast_one, mul_one, ite_true]
++    dif_pos L.mem, Int.cast_one, mul_one, ite_true]
+   rw [← rawPotential_cylinderAt sys hh f G L k ha chart hc]
+   by_cases hz : waveMask sys L.val ((geometry sys L.val 0).coordinates k
+       (PhysicalGraphBounds.physicalLift h L.val.1 w).2) = 0
+@@ -1232,7 +1233,7 @@
+   rw [cartesian_rotation]
+   by_cases hL : I.1 ∈ f.active
+   · by_cases hI : I.2.val = 1
+-    · simp only [potentialFamily, nativePotentialSource, dite_eq_left hL, hI, and_self,
++    · simp only [potentialFamily, nativePotentialSource, dif_pos hL, hI, and_self,
+         ite_true, nativeCylinder_map, rotateCoefficient_real_smul, Pi.smul_apply]
+       simp only [Complex.real_smul, mul_assoc]
+       rfl
+@@ -1245,7 +1246,7 @@
+         nativePressureSource sys hh f (I, k) I.1.val.1 (PhysicalClassBounds.cylindricalMap x) := by
+   by_cases hL : I.1 ∈ f.active
+   · by_cases hI : I.2.val = 1
+-    · simp only [pressureFamily, nativePressureSource, dite_eq_left hL, hI, and_self,
++    · simp only [pressureFamily, nativePressureSource, dif_pos hL, hI, and_self,
+         ite_true, nativeCylinder_map]
+       simp only [Complex.real_smul, mul_assoc]
+       rfl
+@@ -1411,7 +1412,7 @@
+   angular_integer k L := by
+     by_cases hL : L ∈ f.active
+     · refine ⟨(G.angular ⟨L.val, L.property, hL⟩).mode, ?_⟩
+-      simpa only [potentialFamily, extendedCarrier, dite_eq_left hL] using
++      simpa only [potentialFamily, extendedCarrier, dif_pos hL] using
+         angular_integer sys f G ⟨L.val, L.property, hL⟩ k
+     · exact ⟨0, by simp [potentialFamily, extendedCarrier, hL, carrier]⟩
+   geometry_support k I w hw := by
+@@ -1442,7 +1443,7 @@
+   angular_integer k L := by
+     by_cases hL : L ∈ f.active
+     · refine ⟨(G.angular ⟨L.val, L.property, hL⟩).mode, ?_⟩
+-      simpa only [pressureFamily, extendedCarrier, dite_eq_left hL] using
++      simpa only [pressureFamily, extendedCarrier, dif_pos hL] using
+         angular_integer sys f G ⟨L.val, L.property, hL⟩ k
+     · exact ⟨0, by simp [pressureFamily, extendedCarrier, hL, carrier]⟩
+   geometry_support k I w hw := by
+@@ -1873,9 +1874,9 @@
+     |(extendedCarrier (h := h) f L k).axial| ≤ P ∧
+     |(extendedCarrier (h := h) f L k).radial| ≤ P := by
+   by_cases hL : L ∈ f.active
+-  · simpa only [extendedCarrier, dite_eq_left hL, selectedCarrier, carrier] using
++  · simpa only [extendedCarrier, dif_pos hL, selectedCarrier, carrier] using
+       hf ⟨L.val, L.property, hL⟩
+-  · simp only [extendedCarrier, dite_eq_right hL, carrier, abs_zero]
++  · simp only [extendedCarrier, dif_neg hL, carrier, abs_zero]
+     exact ⟨le_trans zero_le_one hP, le_trans zero_le_one hP, le_trans zero_le_one hP⟩
+ 
+ variable (hp : NativeProfiles (h := h) f) (hn : NativeRegular sys hh f)
+--- a/NavierStokes/ActualSignedUnmaskedBounds.lean
++++ b/NavierStokes/ActualSignedUnmaskedBounds.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActualSignedPhysicalBinding
+ import NavierStokes.ActualSignedOutputBounds
+ 
+@@ -309,13 +310,13 @@
+     (f : Label B N0 → Copy → ℕ → Full → E) (i : Label B N0 × Copy) :
+     ownField f i (reference i.1) = f i.1 i.2 (reference i.1) := by
+   funext x
+-  exact ite_eq_left rfl
++  exact if_pos rfl
+ 
+ theorem ownField_other {E : Type} [Zero E]
+     (f : Label B N0 → Copy → ℕ → Full → E) (i : Label B N0 × Copy)
+     {n : ℕ} (hn : n ≠ reference i.1) : ownField f i n = fun _ => 0 := by
+   funext x
+-  exact ite_eq_right hn
++  exact if_neg hn
+ 
+ theorem ownField_uniform {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+     {f : Label B N0 → Copy → ℕ → Full → E} {α : ℝ}
+--- a/NavierStokes/ActualSignedWaveData.lean
++++ b/NavierStokes/ActualSignedWaveData.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActualSignedExterior
+ import NavierStokes.ActualSignedNativeProfiles
+ import NavierStokes.ActualPhaseJetBounds
+@@ -89,7 +90,7 @@
+     (L : ActualSignedPhysicalData.NativeLabel f.active) (M : BandLabel) :
+     (f.branchCells copies c L).cells M = (c L).cells M := by
+   classical
+-  simp only [DependentSignedPhysicalFamily.Family.branchCells, dite_eq_left L.mem]
++  simp only [DependentSignedPhysicalFamily.Family.branchCells, dif_pos L.mem]
+   exact cells_mpr (f.copyAt_active copies L) (c L) M
+ 
+ private theorem branchCells_inactive (f : DependentSignedPhysicalFamily.Family)
+@@ -99,7 +100,7 @@
+     (f.branchCells copies c L).cells M =
+       (DependentSignedPhysicalFamily.zeroCells (H := H) (K := K)).cells M := by
+   classical
+-  simp only [DependentSignedPhysicalFamily.Family.branchCells, dite_eq_right hL]
++  simp only [DependentSignedPhysicalFamily.Family.branchCells, dif_neg hL]
+   exact cells_mpr (f.copyAt_inactive copies hL) DependentSignedPhysicalFamily.zeroCells M
+ 
+ section CopyFamilies
+--- a/NavierStokes/AlignedProfileSpectralCone.lean
++++ b/NavierStokes/AlignedProfileSpectralCone.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ProfileSpectralCone
+ import NavierStokes.EntranceAlignedBase
+ 
+@@ -308,8 +309,8 @@
+   filter_upwards [self_mem_nhdsWithin, hw.filter_mono nhdsWithin_le_nhds,
+     hb.filter_mono nhdsWithin_le_nhds] with q hq hqw hqb
+   by_cases hqa : q.2 ≤ a
+-  · simp only [gluedDirection, ite_eq_left hqa]
+-  · simp only [gluedDirection, ite_eq_right hqa, ite_eq_right (not_le.mpr hqb)]
++  · simp only [gluedDirection, if_pos hqa]
++  · simp only [gluedDirection, if_neg hqa, if_neg (not_le.mpr hqb)]
+     have hx : 0 < q.2 - a := sub_pos.mpr (lt_of_not_ge hqa)
+     have he := FL.identity q.1 hq.1 (q.2 - a) hx (by linarith)
+     simp only [ActiveAnnulusWeight.leftChart] at he
+@@ -330,10 +331,10 @@
+     continuous_snd.continuousAt.eventually (Ioi_mem_nhds hab)
+   filter_upwards [self_mem_nhdsWithin, hw.filter_mono nhdsWithin_le_nhds,
+     ha.filter_mono nhdsWithin_le_nhds] with q hq hqw hqa
+-  simp only [gluedDirection, ite_eq_right (not_le.mpr hqa)]
++  simp only [gluedDirection, if_neg (not_le.mpr hqa)]
+   by_cases hqb : b ≤ q.2
+-  · simp only [ite_eq_left hqb]
+-  · simp only [ite_eq_right hqb]
++  · simp only [if_pos hqb]
++  · simp only [if_neg hqb]
+     have hx : 0 < b - q.2 := sub_pos.mpr (lt_of_not_ge hqb)
+     have he := FR.identity q.1 hq.1 (b - q.2) hx (by linarith)
+     simp only [ActiveAnnulusWeight.rightChart] at he
+@@ -385,11 +386,11 @@
+     ‖gluedDirection a b S FL.coefficient FR.coefficient p‖ = 1 := by
+   by_cases hl : p.2 ≤ a
+   · have he : p.2 = a := le_antisymm hl hp.2.1
+-    rw [gluedDirection, ite_eq_left hl, he, sub_self]
++    rw [gluedDirection, if_pos hl, he, sub_self]
+     exact PrimaryRepresentatives.normalDirection_unit (FL.boundary_ne_zero p.1 hp.1)
+   by_cases hr : b ≤ p.2
+   · have he : p.2 = b := le_antisymm hp.2.2 hr
+-    rw [gluedDirection, ite_eq_right hl, ite_eq_left hr, he, sub_self]
++    rw [gluedDirection, if_neg hl, if_pos hr, he, sub_self]
+     exact PrimaryRepresentatives.normalDirection_unit (FR.boundary_ne_zero p.1 hp.1)
+   rw [gluedDirection_interior S FL.coefficient FR.coefficient ⟨lt_of_not_ge hl, lt_of_not_ge hr⟩]
+   exact PrimaryRepresentatives.normalDirection_unit (hne p ⟨hp.1, lt_of_not_ge hl, lt_of_not_ge hr⟩)
+@@ -482,7 +483,7 @@
+       LeadingStressWeights.logSpeed, ActivationContinuation.shearSize] at hin hgap
+     have ht := normalized_target_of_tilt homega hspeed.1 hspeed.2
+       (FL.coefficient (eta, 0)) (hFL eta heta) hin hgap
+-    simpa only [D, gluedDirection, ite_eq_left le_rfl, sub_self, L, planeEdgeFactor,
++    simpa only [D, gluedDirection, if_pos le_rfl, sub_self, L, planeEdgeFactor,
+       logShear] using ht
+   by_cases hr : y = LeadingStressWeights.rightEdge W
+   · subst y
+@@ -496,7 +497,7 @@
+       LeadingStressWeights.logSpeed, ActivationContinuation.shearSize] at hin hgap
+     have ht := normalized_target_of_tilt homega hspeed.1 hspeed.2
+       (FR.coefficient (eta, 0)) (hFR eta heta) hin hgap
+-    simpa only [D, gluedDirection, ite_eq_right (not_le.mpr hab), ite_eq_left le_rfl,
++    simpa only [D, gluedDirection, if_neg (not_le.mpr hab), if_pos le_rfl,
+       sub_self, R, planeEdgeFactor, logShear] using ht
+   have hmid : y ∈ Ioo (LeadingStressWeights.leftEdge W) (LeadingStressWeights.rightEdge W) :=
+     ⟨lt_of_le_of_ne hy.1 (Ne.symm hl), lt_of_le_of_ne hy.2 hr⟩
+--- a/NavierStokes/AnalyticCoefficientBounds.lean
++++ b/NavierStokes/AnalyticCoefficientBounds.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.AxisCoefficientSpace
+ import Mathlib.Analysis.Complex.CauchyIntegral
+ import Mathlib.Analysis.Complex.RealDeriv
+@@ -184,7 +185,7 @@
+     intro x hx
+     exact (hasDerivAt_realJet
+       (hf.analytic x (real_mem_closedTube I hρ.le hx)) m).continuousAt.continuousWithinAt
+-  · simpa only [degreeZeroJet, ite_eq_right hn] using
++  · simpa only [degreeZeroJet, if_neg hn] using
+       (continuousOn_const : ContinuousOn (fun _ : ℝ => (0 : ℝ)) I.interval)
+ 
+ theorem UnitHolomorphic.degreeZeroJet_hasDerivWithinAt
+@@ -199,7 +200,7 @@
+     simp only [↓reduceIte]
+     exact (hasDerivAt_realJet
+       (hf.analytic x (real_mem_closedTube I hρ.le hx)) m).hasDerivWithinAt
+-  · simpa only [degreeZeroJet, ite_eq_right hn] using
++  · simpa only [degreeZeroJet, if_neg hn] using
+       (hasDerivWithinAt_const x I.interval (0 : ℝ))
+ 
+ theorem UnitHolomorphic.degreeZeroJet_bound {I : Window} {ε ρ : ℝ} {f : ℂ → ℂ}
+@@ -211,7 +212,7 @@
+   · subst n
+     simpa only [degreeZeroJet, ↓reduceIte] using
+       (hf.abs_realJet_le (hε.trans hερ) m hx).trans (cauchy_bound_le_weight hε hερ m)
+-  · simp only [degreeZeroJet, ite_eq_right hn, abs_zero]
++  · simp only [degreeZeroJet, if_neg hn, abs_zero]
+     exact mul_nonneg (radiusLoss_nonneg (div_nonneg hε.le (hε.trans hερ).le))
+       (AxisWeightEstimates.weight_pos hε n m).le
+ 
+@@ -329,10 +330,10 @@
+   let hf := normalizedExp_unitHolomorphic hF hM hΛ hC
+   refine ⟨hf.toAxisSpace hε hερ, hf.norm_toAxisSpace_le hε hερ, ?_, ?_⟩
+   · intro x hx
+-    rw [hf.coefficient_toAxisSpace hε hερ 0 hx, ite_eq_left rfl]
++    rw [hf.coefficient_toAxisSpace hε hερ 0 hx, if_pos rfl]
+     exact normalizedExp_re_of_real (hreal x hx)
+   · intro n hn x hx
+-    rw [hf.coefficient_toAxisSpace hε hερ n hx, ite_eq_right hn]
++    rw [hf.coefficient_toAxisSpace hε hερ n hx, if_neg hn]
+ 
+ /-- The compact-neighborhood form uses exactly `C ≥ exp(Λ sup Re F)`.
+ The order is: fix `I, ε, ρ, K, F`, then choose `Λ` and any sufficiently
+--- a/NavierStokes/AssembledSlowBase.lean
++++ b/NavierStokes/AssembledSlowBase.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.GlobalSlowProfiles
+ import NavierStokes.ParametricRadialExtension
+ import NavierStokes.SlowBorelBase
+@@ -334,14 +335,14 @@
+     thetaEven L B0 Z0 n (R, eta) =
+       SlowStressSupport.stress 2 (SlowResidualMatching.thetaDensity h C (asSlowProfiles s) n) (R, eta) := by
+   change _ + SlowStressSupport.stress 2 _ (-R, eta) = _
+-  simp only [SlowStressSupport.stress, ite_eq_right (by linarith : ¬0 < -R), add_zero]
++  simp only [SlowStressSupport.stress, if_neg (by linarith : ¬0 < -R), add_zero]
+ 
+ theorem zEven_eq (Z0 : ZeroOrderSolved s inner) (n : ℕ) {R eta : ℝ}
+     (hR : 0 ≤ R) :
+     zEven L B0 Z0 n (R, eta) =
+       SlowStressSupport.stress 1 (SlowResidualMatching.zDensity h (asSlowProfiles s) n) (R, eta) := by
+   change _ + SlowStressSupport.stress 1 _ (-R, eta) = _
+-  simp only [SlowStressSupport.stress, ite_eq_right (by linarith : ¬0 < -R), add_zero]
++  simp only [SlowStressSupport.stress, if_neg (by linarith : ¬0 < -R), add_zero]
+ 
+ theorem thetaEven_zero (Z0 : ZeroOrderSolved s inner) (n : ℕ) {R eta : ℝ}
+     (hR : R ∈ Icc 0 (Real.sqrt inner)) (heta : eta ∈ S) : thetaEven L B0 Z0 n (R, eta) = 0 := by
+--- a/NavierStokes/BaseContextAssembly.lean
++++ b/NavierStokes/BaseContextAssembly.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.FinalSlowBase
+ import NavierStokes.LocalSignedRequest
+ import NavierStokes.LocalRankDefect
+@@ -455,11 +456,11 @@
+ 
+ @[simp] theorem virtualStress_eq_raw (n : ℕ) {x : Point} (hR : 0 < x.1) :
+     virtualStress H v upper B n x = rawStress H v upper B n x := by
+-  simp only [virtualStress, ite_eq_left hR]
++  simp only [virtualStress, if_pos hR]
+ 
+ @[simp] theorem virtualStress_eq_zero (n : ℕ) {x : Point} (hR : x.1 ≤ 0) :
+     virtualStress H v upper B n x = 0 := by
+-  simp only [virtualStress, ite_eq_right (not_lt.mpr hR)]
++  simp only [virtualStress, if_neg (not_lt.mpr hR)]
+ 
+ noncomputable def context (a b : ℝ) (hab : a < b) : CorrectionState.Context Point where
+   operators := operators F.data.h a b hab
+@@ -708,7 +709,7 @@
+         (BaseChartJets.normalizedCoordinates F.data.h (slowCoordinates x)).1 ^
+           (-CoordinateAlgebra.A F.data.h - 1/2)) •
+       FinalSlowBase.leadingStress v (BaseChartJets.normalizedCoordinates F.data.h (slowCoordinates x)).2 := by
+-  rw [leadingVirtualStress, ite_eq_left hR]
++  rw [leadingVirtualStress, if_pos hR]
+   congr 1
+   apply FinalSlowBase.leading_stress_eq H v
+   · have hp := PrimaryTargetBounds.profileRadius_sq (F := F) (p := slowCoordinates x) hT
+--- a/NavierStokes/BaseResidual.lean
++++ b/NavierStokes/BaseResidual.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.SlowBorelBase
+ import NavierStokes.NaturalCore
+ import NavierStokes.DiagonalResidual
+@@ -1774,7 +1775,7 @@
+     · subst j
+       simp [slowStage_eq (by norm_num : (1 : ℕ) ≠ 0), hg1,
+         firstCutoff, powerStage, powerCoefficient, smul_smul]
+-    · rw [slowStage_eq hj0, slowStage_eq hj0, ite_eq_right hj1, zero_add]
++    · rw [slowStage_eq hj0, slowStage_eq hj0, if_neg hj1, zero_add]
+       simp only [powerStage, powerCoefficient, hfg j (by omega) w hw, smul_smul]
+       congr 1
+       ring
+@@ -2645,7 +2646,7 @@
+     ContDiff ℝ ∞ (higherStressQuotient d (activeZeta c left right) j) := by
+   by_cases hj : j ≤ 1
+   · unfold higherStressQuotient
+-    simp only [ite_eq_left hj]
++    simp only [if_pos hj]
+     exact contDiff_const
+   obtain ⟨a, b, hab, ht, hz⟩ := hs j (by omega)
+   have hq (f : Inner → ℝ) (hf : ContDiff ℝ ∞ f)
+@@ -2659,7 +2660,7 @@
+   have htq := hq (d.stressTheta j) (hd.stressTheta j) ht
+   have hzq := hq (d.stressAxial j) (hd.stressAxial j) hz
+   unfold higherStressQuotient
+-  simp only [ite_eq_right hj]
++  simp only [if_neg hj]
+   simpa only [stressPair, Prod.smul_mk, smul_eq_mul,
+     div_eq_mul_inv, mul_comm] using htq.prodMk hzq
+ 
+--- a/NavierStokes/BorelExtension.lean
++++ b/NavierStokes/BorelExtension.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.SmoothCutoffs
+ import NavierStokes.DiagonalScale
+ import Mathlib.Analysis.Calculus.SmoothSeries
+@@ -233,7 +234,7 @@
+   apply summable_geometric_two.congr_cofinite
+   rw [Nat.cofinite_eq_atTop]
+   filter_upwards [eventually_gt_atTop k] with j hj
+-  simp only [majorant, ite_eq_left hj]
++  simp only [majorant, if_pos hj]
+ 
+ theorem norm_iteratedDeriv_term_le_majorant (a : ℕ → E) (k j : ℕ) (s : ℝ) :
+     ‖iteratedDeriv k (term (scale a j) j (a j)) s‖ ≤ majorant a k j := by
+--- a/NavierStokes/CommonCoverSolve.lean
++++ b/NavierStokes/CommonCoverSolve.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.TorusAverages
+ import NavierStokes.SlotGeometry
+ import NavierStokes.SmoothPathFamily
+@@ -245,7 +246,7 @@
+   · have hG : ¬ Continuous (fun t : Icc a b => G (q, t)) := by
+       intro hG
+       exact hF (heq.symm ▸ hG)
+-    simp only [SmoothPathFamily.pathFamily, dite_eq_right hF, dite_eq_right hG]
++    simp only [SmoothPathFamily.pathFamily, dif_neg hF, dif_neg hG]
+ 
+ namespace LinearData
+ 
+--- a/NavierStokes/CompactSmoothFamily.lean
++++ b/NavierStokes/CompactSmoothFamily.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import Mathlib.Analysis.Calculus.MeanValue
+ import Mathlib.Analysis.Calculus.ContDiff.Operations
+ import Mathlib.Topology.ContinuousMap.Compact
+@@ -34,7 +35,7 @@
+ theorem family_apply (K : Set Z) (F : P × Z → E) (p : P)
+     (hp : Continuous (fun z : K => F (p, z))) (z : K) :
+     family K F p z = F (p, z) := by
+-  simp only [family, dite_eq_left hp, ContinuousMap.coe_mk]
++  simp only [family, dif_pos hp, ContinuousMap.coe_mk]
+ 
+ omit [NormedSpace ℝ P] [NormedSpace ℝ Z] [NormedSpace ℝ E] in
+ theorem slice_continuous {K : Set Z} {U : Set P} {F : P × Z → E}
+--- a/NavierStokes/CopySolveCompatibility.lean
++++ b/NavierStokes/CopySolveCompatibility.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.CommonCoverClass
+ 
+ /-!
+@@ -98,7 +99,7 @@
+     rw [SmoothPathFamily.pathFamily_apply F p hF, SmoothPathFamily.pathFamily_apply G q hG]
+     exact h s
+   · have hG : ¬ Continuous (fun s : Icc a b => G (q, s)) := fun hc => hF (he.symm ▸ hc)
+-    simp only [SmoothPathFamily.pathFamily, dite_eq_right hF, dite_eq_right hG]
++    simp only [SmoothPathFamily.pathFamily, dif_neg hF, dif_neg hG]
+ 
+ theorem coefficientPath_transform {a b : ℝ} (d : LinearData P V E) (φ : Q → P)
+     (g : Geometry) (k : ℕ) (j : Frequency) (q : Q) (Y : Plane) :
+@@ -261,7 +262,7 @@
+   by_cases hc : c = 0
+   · subst c
+     simp only [zero_smul]
+-    simp only [SmoothPathFamily.pathFamily, dite_eq_left continuous_const]
++    simp only [SmoothPathFamily.pathFamily, dif_pos continuous_const]
+     rfl
+   by_cases hF : Continuous (fun s : Icc a b => F (p, s))
+   · have hCF : Continuous (fun s : Icc a b => c • F (p, s)) := continuous_const.smul hF
+@@ -273,7 +274,7 @@
+       have h : Continuous (fun s : Icc a b => c⁻¹ • (c • F (p, s))) := continuous_const.smul hh
+       apply hF
+       simpa only [smul_smul, inv_mul_cancel₀ hc, one_smul] using h
+-    simp only [SmoothPathFamily.pathFamily, dite_eq_right hF, dite_eq_right hCF, smul_zero]
++    simp only [SmoothPathFamily.pathFamily, dif_neg hF, dif_neg hCF, smul_zero]
+ 
+ theorem solution_zero_smul (hab : a ≤ b) (A : ParametricODE.Coefficient a b E)
+     (f : ParametricODE.Curve a b E) (c : ℝ) :
+--- a/NavierStokes/CutStageEstimates.lean
++++ b/NavierStokes/CutStageEstimates.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.DiagonalJetBounds
+ import NavierStokes.PhysicalCoordinateBounds
+ import NavierStokes.PhysicalWaveSum
+@@ -442,7 +443,7 @@
+ theorem positiveStages_of_pos {A : ℕ → E → V} {j : ℕ} (hj : 1 ≤ j) :
+     positiveStages A j = A j := by
+   funext x
+-  simp only [positiveStages, ite_eq_right (by omega : j ≠ 0)]
++  simp only [positiveStages, if_neg (by omega : j ≠ 0)]
+ 
+ theorem positiveStages_smooth {U : Set E} {A : ℕ → E → V}
+     (hA : ∀ j, 1 ≤ j → ContDiffOn ℝ ∞ (A j) U) (j : ℕ) :
+--- a/NavierStokes/DependentSignedPhysicalFamily.lean
++++ b/NavierStokes/DependentSignedPhysicalFamily.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActualSignedPhysicalData
+ 
+ /-!
+@@ -95,13 +96,13 @@
+     (value : NativeLabel f.active → V) (L : NativeLabel f.active) :
+     f.valueAt value L = value L := by
+   classical
+-  simp only [valueAt, dite_eq_left L.mem]
++  simp only [valueAt, dif_pos L.mem]
+ 
+ theorem valueAt_inactive {V : Type*} [Zero V]
+     (value : NativeLabel f.active → V) {L : BandLabel} (hL : L ∉ f.active) :
+     f.valueAt value L = 0 := by
+   classical
+-  simp only [valueAt, dite_eq_right hL]
++  simp only [valueAt, dif_neg hL]
+ 
+ end Family
+ 
+@@ -225,13 +226,13 @@
+ @[simp] theorem copyAt_active (copies : NativeLabel f.active → CopyFamily H K)
+     (L : NativeLabel f.active) : f.copyAt copies L = copies L := by
+   classical
+-  simp only [copyAt, dite_eq_left L.mem]
++  simp only [copyAt, dif_pos L.mem]
+ 
+ theorem copyAt_inactive (copies : NativeLabel f.active → CopyFamily H K)
+     {L : BandLabel} (hL : L ∉ f.active) :
+     f.copyAt copies L = zeroCopies := by
+   classical
+-  simp only [copyAt, dite_eq_right hL]
++  simp only [copyAt, dif_neg hL]
+ 
+ noncomputable def assembled (copies : NativeLabel f.active → CopyFamily H K) :
+     CopyFamily H K := diagonal (f.copyAt copies)
+@@ -252,7 +253,7 @@
+     SupportCells (f.copyAt copies L) := by
+   classical
+   by_cases hL : L ∈ f.active
+-  · simp only [copyAt, dite_eq_left hL]
++  · simp only [copyAt, dif_pos hL]
+     exact c ⟨L.val, L.property, hL⟩
+   · rw [f.copyAt_inactive copies hL]
+     exact zeroCells
+@@ -264,7 +265,7 @@
+     LocalPhysicalCopyBounds.SupportData (f.copyAt copies L) a b h r0 Z Δ := by
+   classical
+   by_cases hL : L ∈ f.active
+-  · simp only [copyAt, dite_eq_left hL]
++  · simp only [copyAt, dif_pos hL]
+     exact s ⟨L.val, L.property, hL⟩
+   · rw [f.copyAt_inactive copies hL]
+     exact zeroSupport
+@@ -276,7 +277,7 @@
+     LocalPhysicalCopyBounds.SmoothData (f.copyAt copies L) a h r0 := by
+   classical
+   by_cases hL : L ∈ f.active
+-  · simp only [copyAt, dite_eq_left hL]
++  · simp only [copyAt, dif_pos hL]
+     exact s ⟨L.val, L.property, hL⟩
+   · rw [f.copyAt_inactive copies hL]
+     exact zeroSmooth
+@@ -328,7 +329,7 @@
+   change (f.copyAt (fun L => ActualSignedPhysicalData.potentialFamily sys hh
+     (f.singleton L) i) I.1).amplitude k I x = _
+   by_cases hL : I.1 ∈ f.active
+-  · simp only [copyAt, potentialSource, valueAt, dite_eq_left hL]
++  · simp only [copyAt, potentialSource, valueAt, dif_pos hL]
+     exact ActualSignedPhysicalData.potential_amplitude_eq_source sys hh
+       (f.singleton ⟨I.1.val, I.1.property, hL⟩) i k I x
+   · simp [copyAt, potentialSource, valueAt, hL, zeroCopies,
+@@ -343,7 +344,7 @@
+   change (f.copyAt (fun L => ActualSignedPhysicalData.pressureFamily sys hh
+     (f.singleton L)) I.1).amplitude k I x = _
+   by_cases hL : I.1 ∈ f.active
+-  · simp only [copyAt, pressureSource, valueAt, dite_eq_left hL]
++  · simp only [copyAt, pressureSource, valueAt, dif_pos hL]
+     exact ActualSignedPhysicalData.pressure_amplitude_eq_source sys hh
+       (f.singleton ⟨I.1.val, I.1.property, hL⟩) k I x
+   · simp [copyAt, pressureSource, valueAt, hL, zeroCopies]
+--- a/NavierStokes/EndpointExtension.lean
++++ b/NavierStokes/EndpointExtension.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+ import Mathlib.Analysis.Calculus.ContDiff.Comp
+ 
+@@ -27,11 +28,11 @@
+ 
+ theorem glue_eq_left {V : Type*} {a x : ℝ} {left right : ℝ → V} (hx : x ≤ a) :
+     glue a left right x = left x := by
+-  simp only [glue, ite_eq_left hx]
++  simp only [glue, if_pos hx]
+ 
+ theorem glue_eq_right {V : Type*} {a x : ℝ} {left right : ℝ → V} (hx : a < x) :
+     glue a left right x = right x := by
+-  simp only [glue, ite_eq_right (not_le_of_gt hx)]
++  simp only [glue, if_neg (not_le_of_gt hx)]
+ 
+ /-- Matching endpoint values let the glued function agree with the right
+ branch on its entire closed half-line, including the joining point. -/
+@@ -41,8 +42,8 @@
+   by_cases hxa : x ≤ a
+   · have hEq : x = a := le_antisymm hxa hx
+     subst x
+-    simpa only [glue, ite_eq_left le_rfl] using hvalue
+-  · simp only [glue, ite_eq_right hxa]
++    simpa only [glue, if_pos le_rfl] using hvalue
++  · simp only [glue, if_neg hxa]
+ 
+ /-- Gluing preserves a right-hand time-support bound. -/
+ theorem glue_vanishes_from {V : Type*} [Zero V] {a b : ℝ} {left right : ℝ → V}
+@@ -71,14 +72,14 @@
+       HasDerivWithinAt (glue a left right) (rightDeriv y) (Ici a) y :=
+     (hright y hy).congr_of_mem (glue_eqOn_right hvalue) hy
+   rcases lt_trichotomy x a with hlt | heq | hgt
+-  · simpa only [glue, ite_eq_left hlt.le] using (hL x hlt.le).hasDerivAt (Iic_mem_nhds hlt)
++  · simpa only [glue, if_pos hlt.le] using (hL x hlt.le).hasDerivAt (Iic_mem_nhds hlt)
+   · subst x
+     have hright' : HasDerivWithinAt (glue a left right) (leftDeriv a) (Ici a) a := by
+       rw [hderiv]
+       exact hR a le_rfl
+     have h := (hL a le_rfl).union hright'
+-    simpa only [Iic_union_Ici, hasDerivWithinAt_univ, glue, ite_eq_left le_rfl] using h
+-  · simpa only [glue, ite_eq_right (not_le_of_gt hgt)] using
++    simpa only [Iic_union_Ici, hasDerivWithinAt_univ, glue, if_pos le_rfl] using h
++  · simpa only [glue, if_neg (not_le_of_gt hgt)] using
+       (hR x hgt.le).hasDerivAt (Ici_mem_nhds hgt)
+ 
+ /-- Glue the genuine `n`-th derivatives on the two closed half-lines. -/
+--- a/NavierStokes/FinalSlowBase.lean
++++ b/NavierStokes/FinalSlowBase.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.EntranceAlignedBase
+ import NavierStokes.ModulatedExterior
+ import NavierStokes.AlignedProfileSpectralCone
+@@ -154,7 +155,7 @@
+   have hy : Real.log p.1 ∈ Ioo (logLeft W) (logRight W) :=
+     ⟨Real.log_lt_log (NominalConeAssembly.activeLeft_pos W) hp.1.1, Real.log_lt_log hx hp.1.2⟩
+   have he := hb p.2 hp.2 (Real.log p.1) hy
+-  simp only [weight, BaseResidual.activeZeta, ActiveAnnulusWeight.radialWeight, ite_eq_left hx,
++  simp only [weight, BaseResidual.activeZeta, ActiveAnnulusWeight.radialWeight, if_pos hx,
+     LeadingStressWeights.logStress, LeadingStressWeights.logPoint, Function.comp_apply,
+     Real.exp_log hx, Prod.mk.eta] at he ⊢
+   exact he
+@@ -590,10 +591,10 @@
+   ModulatedExterior.completedPressure (BaseExterior.nominalHeatNormalization W) F.data.h (pressure H v upper B)
+ 
+ theorem completedVelocity_before (upper : ℝ) (B : ℕ) {z : ProblemStatement.SpaceTime} (ht : z.1 < 1) :
+-    completedVelocity H v upper B z = velocity H v upper B z := ite_eq_left ht
++    completedVelocity H v upper B z = velocity H v upper B z := if_pos ht
+ 
+ theorem completedPressure_before (upper : ℝ) (B : ℕ) {z : ProblemStatement.SpaceTime} (ht : z.1 < 1) :
+-    completedPressure H v upper B z = pressure H v upper B z := ite_eq_left ht
++    completedPressure H v upper B z = pressure H v upper B z := if_pos ht
+ 
+ /-- The same exterior yields an actual joint one-sided terminal extension
+ near every non-axis point in the central symmetry plane. -/
+--- a/NavierStokes/FlatCutoff.lean
++++ b/NavierStokes/FlatCutoff.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+ import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+ import Mathlib.Tactic.FieldSimp
+@@ -38,7 +39,7 @@
+ theorem edge_nonneg (c x : ℝ) : 0 ≤ edge c x := by
+   by_cases hx : x ≤ 0
+   · simp [edge, hx]
+-  · rw [edge, ite_eq_right hx]
++  · rw [edge, if_neg hx]
+     exact (Real.exp_pos _).le
+ 
+ theorem edge_pos (c : ℝ) {x : ℝ} (hx : 0 < x) : 0 < edge c x := by
+@@ -53,7 +54,7 @@
+   · rw [edge_of_nonpos c hx, expNegInvGlue.zero_of_nonpos hx]
+   · have hx' : 0 < x := lt_of_not_ge hx
+     rw [edge_of_pos c hx']
+-    simp only [expNegInvGlue, ite_eq_right hx]
++    simp only [expNegInvGlue, if_neg hx]
+     apply Real.exp_le_exp.mpr
+     have hi : x⁻¹ ≤ c / x ^ 2 := by
+       apply (le_div_iff₀ (sq_pos_of_pos hx')).2
+@@ -192,7 +193,7 @@
+   funext x
+   by_cases hx : x ≤ 0
+   · simp [edge, hx]
+-  · simp only [edge, ite_eq_right hx, ← Real.exp_sub]
++  · simp only [edge, if_neg hx, ← Real.exp_sub]
+     congr 1
+     ring
+ 
+--- a/NavierStokes/FlatDyadicExtension.lean
++++ b/NavierStokes/FlatDyadicExtension.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.NativeBandExtension
+ 
+ /-!
+@@ -166,9 +167,9 @@
+   constructor
+   · intro x hx
+     by_cases hi : x ∈ window q a b
+-    · simp only [extendedJets, extension, ite_eq_left hi]
++    · simp only [extendedJets, extension, if_pos hi]
+       rfl
+-    · simp only [extendedJets, extension, ite_eq_right hi]
++    · simp only [extendedJets, extension, if_neg hi]
+       rfl
+   · intro n _ x hx
+     exact (extendedJets_hasFDerivAt hΩ hq hf hB n hx).hasFDerivWithinAt
+--- a/NavierStokes/FlatPrimitive.lean
++++ b/NavierStokes/FlatPrimitive.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.FlatCutoff
+ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+ import Mathlib.Analysis.Calculus.LHopital
+@@ -274,7 +275,7 @@
+   · subst x
+     simp
+   · have hs : scale c j x ≠ 0 := (scale_pos c j hpos).ne'
+-    simp only [normalizedPrimitive, ite_eq_right hpos.ne']
++    simp only [normalizedPrimitive, if_neg hpos.ne']
+     field_simp
+ 
+ /-- A strictly positive endpoint coefficient gives an actual positive
+--- a/NavierStokes/FlatZeroExtension.lean
++++ b/NavierStokes/FlatZeroExtension.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.FlatCutoff
+ import Mathlib.Analysis.Calculus.ContDiff.Comp
+ 
+@@ -31,10 +32,10 @@
+   if 0 < p.2 then f p else 0
+ 
+ theorem zeroExtension_of_pos (f : E × ℝ → F) {p : E × ℝ} (hp : 0 < p.2) :
+-    zeroExtension f p = f p := ite_eq_left hp
++    zeroExtension f p = f p := if_pos hp
+ 
+ theorem zeroExtension_of_nonpos (f : E × ℝ → F) {p : E × ℝ} (hp : p.2 ≤ 0) :
+-    zeroExtension f p = 0 := ite_eq_right (not_lt_of_ge hp)
++    zeroExtension f p = 0 := if_neg (not_lt_of_ge hp)
+ 
+ @[simp] theorem zeroExtension_edge (f : E × ℝ → F) (x : E) :
+     zeroExtension f (x, 0) = 0 := zeroExtension_of_nonpos f le_rfl
+@@ -177,9 +178,9 @@
+   constructor
+   · intro p _
+     by_cases hp : 0 < p.2
+-    · simp only [extendedJets, zeroExtension, ite_eq_left hp]
++    · simp only [extendedJets, zeroExtension, if_pos hp]
+       rfl
+-    · simp only [extendedJets, zeroExtension, ite_eq_right hp]
++    · simp only [extendedJets, zeroExtension, if_neg hp]
+       rfl
+   · intro n _ p hp
+     exact (extendedJets_hasFDerivAt hc hU hf hB n hp).hasFDerivWithinAt
+--- a/NavierStokes/GaussianTailFlat.lean
++++ b/NavierStokes/GaussianTailFlat.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.GaussianEnvelope
+ import NavierStokes.SmoothCutoffs
+ import NavierStokes.WeightedRadialPrimitive
+@@ -745,12 +746,12 @@
+     referenceSlotEnvelope lam u L θ ≤
+       Real.exp (-(u * GaussianEnvelope.referenceMinSlope lam u / 2) * (θ - 1 / 2) ^ 2 * L) := by
+   by_cases hθ : θ ∈ Icc (0 : ℝ) 1
+-  · rw [referenceSlotEnvelope, ite_eq_left hθ]
++  · rw [referenceSlotEnvelope, if_pos hθ]
+     have ht : L * θ ∈ Icc (0 : ℝ) L := ⟨mul_nonneg hL.le hθ.1, by nlinarith [hθ.2]⟩
+     apply (GaussianEnvelope.reference_gaussian_bounds hlam hu hL ht).2.trans_eq
+     congr 1
+     field_simp [hL.ne']
+-  · rw [referenceSlotEnvelope, ite_eq_right hθ]
++  · rw [referenceSlotEnvelope, if_neg hθ]
+     exact (Real.exp_pos _).le
+ 
+ /-! ## Restriction to the actual physical graph and carrier -/
+--- a/NavierStokes/GenericEndpointExtension.lean
++++ b/NavierStokes/GenericEndpointExtension.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import Mathlib.Analysis.Calculus.TangentCone.Prod
+ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+ import Mathlib.Analysis.Calculus.FDeriv.Extend
+@@ -75,7 +76,7 @@
+   simp only [fderivWithin_const_apply, ContinuousLinearMap.comp_zero, zero_add,
+     ContinuousLinearMap.flip_apply]
+   exact ((hf z hz).isSymmSndFDerivWithinAt
+-    (by simp [minSmoothness_of_isRCLikeNormedField])
++    (by simp [minSmoothness_of_isRCLikeNormedField] <;> exact WithTop.coe_le_coe.2 le_top)
+     hs (hregular hz) hz).eq w v
+ 
+ omit [FiniteDimensional ℝ X] in
+@@ -211,7 +212,7 @@
+ theorem glue_eqOn_past {W : Type*} (T : ℝ) (f g : (ℝ × X) → W) :
+     EqOn (glue T f g) f (past T) := by
+   intro z hz
+-  exact ite_eq_left hz.1
++  exact if_pos hz.1
+ 
+ omit [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
+ theorem glue_eqOn_future {W : Type*} {T : ℝ} {f g : (ℝ × X) → W}
+@@ -221,8 +222,8 @@
+   by_cases h : t ≤ T
+   · have heq : t = T := le_antisymm h ht.1
+     subst t
+-    exact (ite_eq_left le_rfl).trans (hvalue x)
+-  · exact ite_eq_right h
++    exact (if_pos le_rfl).trans (hvalue x)
++  · exact if_neg h
+ 
+ omit [FiniteDimensional ℝ X] in
+ /-- Actual full Frechet derivatives glue when their boundary values match. -/
+@@ -243,7 +244,7 @@
+   rcases lt_trichotomy t T with hlt | heq | hgt
+   · have hmem : past T ∈ 𝓝 (t, x) :=
+       prod_mem_nhds (Iic_mem_nhds hlt) Filter.univ_mem
+-    simpa only [glue, ite_eq_left hlt.le] using
++    simpa only [glue, if_pos hlt.le] using
+       (hL (t, x) ⟨hlt.le, mem_univ x⟩).hasFDerivAt hmem
+   · subst t
+     have hright : HasFDerivWithinAt (glue T f g) (df (T, x))
+@@ -251,10 +252,10 @@
+       rw [hderiv x]
+       exact hR (T, x) ⟨mem_Ici.mpr (le_refl T), mem_univ x⟩
+     have h := (hL (T, x) ⟨mem_Iic.mpr (le_refl T), mem_univ x⟩).union hright
+-    simpa only [past_union_future, hasFDerivWithinAt_univ, glue, ite_eq_left le_rfl] using h
++    simpa only [past_union_future, hasFDerivWithinAt_univ, glue, if_pos le_rfl] using h
+   · have hmem : future T ∈ 𝓝 (t, x) :=
+       prod_mem_nhds (Ici_mem_nhds hgt) Filter.univ_mem
+-    simpa only [glue, ite_eq_right (not_le_of_gt hgt)] using
++    simpa only [glue, if_neg (not_le_of_gt hgt)] using
+       (hR (t, x) ⟨hgt.le, mem_univ x⟩).hasFDerivAt hmem
+ 
+ omit [FiniteDimensional ℝ X] in
+@@ -382,7 +383,7 @@
+     (hf : ContDiffOn ℝ ∞ f (past T)) {t : ℝ} (ht : T + 1 ≤ t) (x : X) :
+     smoothExtension T f hf (t, x) = 0 := by
+   have hnot : ¬t ≤ T := by linarith
+-  simp only [smoothExtension, glue, ite_eq_right hnot]
++  simp only [smoothExtension, glue, if_neg hnot]
+   exact SpatialBorelExtension.rightExtension_zero_from (normalTrace T f)
+     (normalTrace_contDiff hf) T ht x
+ 
+@@ -400,9 +401,9 @@
+     (hperiod : ∀ t ≤ T, ∀ x : X, f (t, x + p) = f (t, x)) (t : ℝ) (x : X) :
+     smoothExtension T f hf (t, x + p) = smoothExtension T f hf (t, x) := by
+   by_cases ht : t ≤ T
+-  · simp only [smoothExtension, glue, ite_eq_left ht]
++  · simp only [smoothExtension, glue, if_pos ht]
+     exact hperiod t ht x
+-  · simp only [smoothExtension, glue, ite_eq_right ht]
++  · simp only [smoothExtension, glue, if_neg ht]
+     exact SpatialBorelExtension.rightExtension_add_period (normalTrace T f)
+       (normalTrace_contDiff hf) T p (normalTrace_add_period hf p hperiod) t x
+ 
+@@ -676,7 +677,7 @@
+       (show (t, x) ∈ Gluing.past T from ⟨ht, mem_univ x⟩)]
+     exact hz t ht
+   · unfold Gluing.smoothExtension Gluing.glue
+-    simp only [ite_eq_right ht, SpatialBorelExtension.rightExtension]
++    simp only [if_neg ht, SpatialBorelExtension.rightExtension]
+     apply SpatialBorelExtension.extension_zero_of_coefficients_zero
+     intro n
+     rw [Gluing.normalTrace_eq_time_jet hf,
+@@ -767,9 +768,9 @@
+     {z : ℝ × X} (hz : z ∈ closedStrip) : closedStripExtension f hf z = f z := by
+   rcases z with ⟨t, x⟩
+   by_cases ht : t ≤ 0
+-  · rw [closedStripExtension, ite_eq_left ht]
++  · rw [closedStripExtension, if_pos ht]
+     exact lowerClosed_eq hf hz.1.1 (by linarith) x
+-  · rw [closedStripExtension, ite_eq_right ht]
++  · rw [closedStripExtension, if_neg ht]
+     exact upperClosed_eq hf (by linarith) hz.1.2 x
+ 
+ theorem closedStripExtension_contDiff {f : ℝ × X → V}
+@@ -779,7 +780,7 @@
+   rcases lt_trichotomy z.1 0 with hneg | hzero | hpos
+   · apply (lowerClosed_contDiff hf).contDiffAt.congr_of_eventuallyEq
+     filter_upwards [(continuous_fst.tendsto z).eventually (Iio_mem_nhds hneg)] with y hy
+-    exact ite_eq_left hy.le
++    exact if_pos hy.le
+   · apply (upperClosed_contDiff hf).contDiffAt.congr_of_eventuallyEq
+     have hband : z.1 ∈ Ioo (-1 / 2 : ℝ) (1 / 2) := by rw [hzero]; norm_num
+     filter_upwards [(continuous_fst.tendsto z).eventually (isOpen_Ioo.mem_nhds hband)] with y hy
+@@ -787,7 +788,7 @@
+       upperClosed_eq hf hy.1.le (by linarith [hy.2]) y.2]
+   · apply (upperClosed_contDiff hf).contDiffAt.congr_of_eventuallyEq
+     filter_upwards [(continuous_fst.tendsto z).eventually (Ioi_mem_nhds hpos)] with y hy
+-    exact ite_eq_right (not_le_of_gt hy)
++    exact if_neg (not_le_of_gt hy)
+ 
+ omit [CompleteSpace V] in
+ theorem closedStripExtension_zero {f : ℝ × X → V}
+@@ -795,8 +796,8 @@
+     (hz : ∀ t ∈ Icc (-1 : ℝ) 1, f (t, x) = 0) (t : ℝ) :
+     closedStripExtension f hf (t, x) = 0 := by
+   by_cases ht : t ≤ 0
+-  · rw [closedStripExtension, ite_eq_left ht, lowerClosed_zero hf hz]
+-  · rw [closedStripExtension, ite_eq_right ht, upperClosed_zero hf hz]
++  · rw [closedStripExtension, if_pos ht, lowerClosed_zero hf hz]
++  · rw [closedStripExtension, if_neg ht, upperClosed_zero hf hz]
+ 
+ omit [CompleteSpace V] in
+ theorem closedStripExtension_add_period {f : ℝ × X → V}
+@@ -805,9 +806,9 @@
+     (t : ℝ) (x : X) :
+     closedStripExtension f hf (t, x + p) = closedStripExtension f hf (t, x) := by
+   by_cases ht : t ≤ 0
+-  · simp only [closedStripExtension, ite_eq_left ht]
++  · simp only [closedStripExtension, if_pos ht]
+     exact lowerClosed_add_period hf p hp t x
+-  · simp only [closedStripExtension, ite_eq_right ht]
++  · simp only [closedStripExtension, if_neg ht]
+     exact upperClosed_add_period hf p hp t x
+ 
+ omit [CompleteSpace V] in
+@@ -815,9 +816,9 @@
+     (hf : ContDiffOn ℝ ∞ f closedStrip) {t : ℝ} (ht : 2 ≤ |t|) (x : X) :
+     closedStripExtension f hf (t, x) = 0 := by
+   rcases le_abs.mp ht with hpos | hneg
+-  · rw [closedStripExtension, ite_eq_right (by linarith : ¬t ≤ 0)]
++  · rw [closedStripExtension, if_neg (by linarith : ¬t ≤ 0)]
+     exact Gluing.smoothExtension_zero_from (clamped_contDiffOn hf) (by linarith) x
+-  · rw [closedStripExtension, ite_eq_left (by linarith : t ≤ 0)]
++  · rw [closedStripExtension, if_pos (by linarith : t ≤ 0)]
+     exact Gluing.smoothExtension_zero_from
+       (clamped_contDiffOn (reflect_contDiffOn hf)) (by linarith) x
+ 
+--- a/NavierStokes/GlobalSlowProfiles.lean
++++ b/NavierStokes/GlobalSlowProfiles.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.SlowRecursion
+ import NavierStokes.PositiveOrderMoments
+ import NavierStokes.TransportPrimitive
+@@ -818,13 +819,13 @@
+   have ho : Exterior s.B S o := by
+     apply exterior_previousOmegaDivX s.domain _ _ n s.B_pos
+     intro j hj
+-    simpa only [previousBeta, dite_eq_left hj] using (previous j hj).beta_exterior
++    simpa only [previousBeta, dif_pos hj] using (previous j hj).beta_exterior
+   have hu0 : u 0 = s.base.axial := by
+     dsimp [u, previousAxial]
+-    rw [dite_eq_left hn, (previous 0 hn).zero_data rfl]
++    rw [dif_pos hn, (previous 0 hn).zero_data rfl]
+   have hp0 : p 0 = s.base.phi := by
+     dsimp [p, previousPhi]
+-    rw [dite_eq_left hn, (previous 0 hn).zero_data rfl]
++    rw [dif_pos hn, (previous 0 hn).zero_data rfl]
+   obtain ⟨un, pn, hui, hpi, hue, hpe, huo, hpo, hm⟩ := exists_repaired_order s.domain.isOpen
+     s.nonzero_scale s.lam_pos s.a_pos s.a_lt_b s.b_le_B hn u p o s.amplitude
+     s.amplitude_smooth s.amplitude_ne
+@@ -857,19 +858,19 @@
+     inner_axial := by
+       intro _ eta R hR
+       have hi := hui eta R hR
+-      simpa only [u, previousAxial, dite_eq_right (lt_irrefl n)] using hi
++      simpa only [u, previousAxial, dif_neg (lt_irrefl n)] using hi
+     inner_phi := by
+       intro _ eta R hR
+       have hi := hpi eta R hR
+-      simpa only [p, previousPhi, dite_eq_right (lt_irrefl n)] using hi
++      simpa only [p, previousPhi, dif_neg (lt_irrefl n)] using hi
+     outer_axial := by
+       intro _ eta R hR
+       have ho := huo eta R hR
+-      simpa only [u, previousAxial, dite_eq_right (lt_irrefl n)] using ho
++      simpa only [u, previousAxial, dif_neg (lt_irrefl n)] using ho
+     outer_phi := by
+       intro _ eta R hR
+       have ho := hpo eta R hR
+-      simpa only [p, previousPhi, dite_eq_right (lt_irrefl n)] using ho }
++      simpa only [p, previousPhi, dif_neg (lt_irrefl n)] using ho }
+   exact ⟨out, rfl, rfl, hm⟩
+ 
+ noncomputable def step {S : Set ℝ} {h C : ℝ} (s : Scheme S h C) {n : ℕ} (hn : 0 < n)
+@@ -1016,9 +1017,9 @@
+       previousOmegaDivX s.domain (fun j => (profiles s j).axial) (fun j => (profiles s j).beta) n := by
+   apply previousOmegaDivX_congr_prefix
+   · intro j hj
+-    simp only [previousAxial, dite_eq_left hj, profiles]
++    simp only [previousAxial, dif_pos hj, profiles]
+   · intro j hj
+-    simp only [previousBeta, dite_eq_left hj, profiles]
++    simp only [previousBeta, dif_pos hj, profiles]
+ 
+ theorem updated_sequence_axial {S : Set ℝ} {h C : ℝ} (s : Scheme S h C) (n : ℕ)
+     {j : ℕ} (hj : j ≤ n) :
+@@ -1028,7 +1029,7 @@
+   · subst j; rw [Function.update_self]
+   · rw [Function.update_of_ne he]
+     have hjn : j < n := lt_of_le_of_ne hj he
+-    simp only [previousAxial, dite_eq_left hjn, profiles]
++    simp only [previousAxial, dif_pos hjn, profiles]
+ 
+ theorem updated_sequence_phi {S : Set ℝ} {h C : ℝ} (s : Scheme S h C) (n : ℕ)
+     {j : ℕ} (hj : j ≤ n) :
+@@ -1038,7 +1039,7 @@
+   · subst j; rw [Function.update_self]
+   · rw [Function.update_of_ne he]
+     have hjn : j < n := lt_of_le_of_ne hj he
+-    simp only [previousPhi, dite_eq_left hjn, profiles]
++    simp only [previousPhi, dif_pos hjn, profiles]
+ 
+ /-- All five actual total rows hold at every positive order of the same
+ infinite sequence.  The source is recomputed from that sequence's lower fields. -/
+--- a/NavierStokes/HarmonicFields.lean
++++ b/NavierStokes/HarmonicFields.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.HarmonicCalculus
+ import NavierStokes.MeanResidual
+ import Mathlib.Algebra.MonoidAlgebra.Support
+@@ -156,7 +157,7 @@
+     (∫ θ in (0 : ℝ)..period, character j θ) = if j = 0 then (period : ℂ) else 0 := by
+   by_cases hj : j = 0
+   · simp [hj, period]
+-  · rw [ite_eq_right hj]
++  · rw [if_neg hj]
+     have hc : (j : ℂ) * Complex.I ≠ 0 := mul_ne_zero (Int.cast_ne_zero.mpr hj) Complex.I_ne_zero
+     have he : character j = fun θ : ℝ => Complex.exp (((j : ℂ) * Complex.I) * θ) := by
+       funext θ
+@@ -175,7 +176,7 @@
+     angularMean (fun θ => A * character j θ) = if j = 0 then A else 0 := by
+   rw [angularMean, intervalIntegral.integral_const_mul, integral_character]
+   by_cases hj : j = 0
+-  · rw [ite_eq_left hj, ite_eq_left hj]
++  · rw [if_pos hj, if_pos hj]
+     have hp : (period : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr period_ne_zero
+     field_simp
+   · simp [hj]
+--- a/NavierStokes/InitialNativeRegularity.lean
++++ b/NavierStokes/InitialNativeRegularity.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActualPrimaryBounds
+ import NavierStokes.ActualPrimaryCoherence
+ 
+@@ -73,10 +74,10 @@
+       ActualPrimaryCoherence.positiveChart := by
+   classical
+   by_cases hn : near l n
+-  · simp only [copied, ite_eq_left hn]
++  · simp only [copied, if_pos hn]
+     exact ((hf l).comp ((copyPoint_smooth l n k).comp nativeOfFull.contDiff).contDiffOn
+       (copyPoint_mapsTo l k n)).const_smul _
+-  · simp only [copied, ite_eq_right hn]
++  · simp only [copied, if_neg hn]
+     exact contDiffOn_const
+ 
+ theorem copyAmplitude_smooth (l : SignedLabel B N0) (k : Frequency) (n : ℕ) :
+--- a/NavierStokes/InitialPhysicalData.lean
++++ b/NavierStokes/InitialPhysicalData.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActualPrimaryBounds
+ import NavierStokes.ActualPrimaryDynamics
+ import NavierStokes.ActualPrimaryCovariance
+@@ -271,7 +272,7 @@
+ theorem carrier_bandLabel (l : SignedLabel B N0) (k : Frequency) :
+     carrier (B := B) (N0 := N0) (bandLabel l) k = selectedCarrier l k := by
+   have hl : bandLabel l ∈ active (B := B) (N0 := N0) := ⟨l, rfl⟩
+-  simp only [carrier, dite_eq_left hl, selected_eq]
++  simp only [carrier, dif_pos hl, selected_eq]
+ 
+ theorem selectedCarrier_center (l : SignedLabel B N0) (k : Frequency) :
+     (selectedCarrier l k).center =
+@@ -298,7 +299,7 @@
+     (I : SourceIndex) (n : ℕ) (hn : n = I.1.1.val.1) (l : SignedLabel B N0 × Frequency)
+     (hl : sourceChoice I = some l) : sourceFamily f I n = f l n := by
+   funext x
+-  simp only [sourceFamily, ite_eq_left hn, hl]
++  simp only [sourceFamily, if_pos hn, hl]
+ 
+ theorem sourceFamily_eq_zero {E : Type} [Zero E]
+     (f : (SignedLabel B N0 × Frequency) → ℕ → LocalSignedRequest.Point → E)
+@@ -307,7 +308,7 @@
+     sourceFamily f I n = fun _ => 0 := by
+   funext x
+   rcases hz with hn | hc
+-  · simp only [sourceFamily, ite_eq_right hn]
++  · simp only [sourceFamily, if_neg hn]
+   · simp only [sourceFamily, hc, ite_self]
+ 
+ theorem sourceFamily_uniform {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@@ -451,7 +452,7 @@
+     copied a f l (BaseChartJets.cellBand l.2) k x =
+       f l (x.1, (geometry (bandLabel l)).coordinates k x.2) := by
+   have hQ := Real.rpow_pos_of_pos (ChartScales.Q_pos (BaseChartJets.cellBand l.2)) a
+-  simp only [copied, ite_eq_left (near_self l), coefficientScale, PhysicalParticularWave.ratioPower,
++  simp only [copied, if_pos (near_self l), coefficientScale, PhysicalParticularWave.ratioPower,
+     div_self hQ.ne', one_smul, copyPoint_self]
+ 
+ theorem attached_pair_support (l : SignedLabel B N0) (x : ActualSignedGeometry.Native)
+@@ -542,10 +543,10 @@
+   · by_cases hL : I.1.1 ∈ active (B := B) (N0 := N0)
+     · by_cases hI : I.1.2.val = 1
+       · refine ⟨selected I.1.1 hL, selected_label _ _, hI, hn, ?_⟩
+-        simpa only [sourceFamily, ite_eq_left hn, sourceChoice, dite_eq_left hL, ite_eq_left hI] using hne
+-      · exact (hne (by simp only [sourceFamily, ite_eq_left hn, sourceChoice, dite_eq_left hL, ite_eq_right hI])).elim
+-    · exact (hne (by simp only [sourceFamily, ite_eq_left hn, sourceChoice, dite_eq_right hL])).elim
+-  · exact (hne (by simp only [sourceFamily, ite_eq_right hn])).elim
++        simpa only [sourceFamily, if_pos hn, sourceChoice, dif_pos hL, if_pos hI] using hne
++      · exact (hne (by simp only [sourceFamily, if_pos hn, sourceChoice, dif_pos hL, if_neg hI])).elim
++    · exact (hne (by simp only [sourceFamily, if_pos hn, sourceChoice, dif_neg hL])).elim
++  · exact (hne (by simp only [sourceFamily, if_neg hn])).elim
+ 
+ theorem potential_amplitude_data (i : Fin 3) (k : Frequency) (I : PhysicalWaveSum.WaveIndex 1)
+     (x : LiftPoint) (hx : (potentialFamily B N0 i).amplitude k I x ≠ 0) :
+@@ -553,10 +554,10 @@
+       cutNativeVelocity l (nativeAt I.1 k x) ≠ 0 := by
+   have ht : 0 < x.1.1 := by
+     by_contra ht
+-    exact hx (by simp only [potentialFamily, ite_eq_right ht])
++    exact hx (by simp only [potentialFamily, if_neg ht])
+   have hs : nativePotentialSource B N0 (I, k) I.1.val.1 (PhysicalClassBounds.cylindricalMap x) ≠ 0 := by
+     intro hz
+-    exact hx (by simp only [potentialFamily, ite_eq_left ht, CartesianCopySource.rotatedSource,
++    exact hx (by simp only [potentialFamily, if_pos ht, CartesianCopySource.rotatedSource,
+       hz, map_zero, Pi.zero_apply, smul_zero])
+   obtain ⟨l, hl, hI, _, hn⟩ := sourceFamily_nonzero _ (I, k) I.1.val.1
+     (PhysicalClassBounds.cylindricalMap x) hs
+@@ -575,10 +576,10 @@
+       cutNativePressure l (nativeAt I.1 k x) ≠ 0 := by
+   have ht : 0 < x.1.1 := by
+     by_contra ht
+-    exact hx (by simp only [pressureFamily, ite_eq_right ht])
++    exact hx (by simp only [pressureFamily, if_neg ht])
+   have hs : nativePressureSource B N0 (I, k) I.1.val.1 (PhysicalClassBounds.cylindricalMap x) ≠ 0 := by
+     intro hz
+-    exact hx (by simp only [pressureFamily, ite_eq_left ht, hz, smul_zero])
++    exact hx (by simp only [pressureFamily, if_pos ht, hz, smul_zero])
+   obtain ⟨l, hl, hI, _, hn⟩ := sourceFamily_nonzero _ (I, k) I.1.val.1
+     (PhysicalClassBounds.cylindricalMap x) hs
+   have hm : I.1.val.1 = BaseChartJets.cellBand l.2 :=
+@@ -625,7 +626,7 @@
+           (ActualPrimary.choice B N0).prepared l.2 := by
+   have hl : bandLabel l ∈ active (B := B) (N0 := N0) := ⟨l, rfl⟩
+   simp only [cells, baseCells, PeriodizedWaveBounds.nativeCells, PeriodizedWaveBounds.nativeCell,
+-    slowCell, dite_eq_left hl, selected_eq, mem_inter_iff, Set.mem_ofPred_eq, mem_preimage,
++    slowCell, dif_pos hl, selected_eq, mem_inter_iff, Set.mem_ofPred_eq, mem_preimage,
+     nativeAt]
+   rfl
+ 
+@@ -743,11 +744,11 @@
+     (carrier (B := B) (N0 := N0) L k).center =
+       ActualSignedPhysicalData.center (h := ActualPrimary.h) L.val k := by
+   by_cases hL : L ∈ active (B := B) (N0 := N0)
+-  · rw [carrier, dite_eq_left hL, selectedCarrier_center]
++  · rw [carrier, dif_pos hL, selectedCarrier_center]
+     have he : spatialLabel (selected (B := B) (N0 := N0) L hL) = L.val :=
+       congrArg Subtype.val (selected_label (B := B) (N0 := N0) L hL)
+     rw [he]
+-  · simp only [carrier, dite_eq_right hL, ActualSignedPhysicalData.carrier]
++  · simp only [carrier, dif_neg hL, ActualSignedPhysicalData.carrier]
+ 
+ theorem carrier_integer (L : PhysicalWaveSum.BandLabel) (k : Frequency) :
+     ∃ m : ℤ, (ChartScales.carrier ActualPrimary.h L.val.1 : ℝ) *
+@@ -755,7 +756,7 @@
+   by_cases hL : L ∈ active (B := B) (N0 := N0)
+   · refine ⟨PrimaryGeometryAssembly.angularMode ActualPrimary.certificate ActualPrimary.modulation
+       (ActualPrimary.choice B N0).prepared (selected L hL).1 (selected L hL).2, ?_⟩
+-    rw [carrier, dite_eq_left hL, ← selected_band L hL]
++    rw [carrier, dif_pos hL, ← selected_band L hL]
+     exact PrimaryGeometryAssembly.carrier_mul_phase_p _ _ _ ActualPrimary.slots.radius_pos _ _
+   · exact ⟨0, by simp [carrier, hL, ActualSignedPhysicalData.carrier]⟩
+ 
+@@ -941,11 +942,11 @@
+     by_cases hL : i.2 ∈ active (B := B) (N0 := N0)
+     · change ContDiffOn ℝ ∞ (fun p => ((carrier (B := B) (N0 := N0) i.2 i.1).F p,
+         (carrier (B := B) (N0 := N0) i.2 i.1).G p)) (profileRegion (B := B) (N0 := N0) i.2)
+-      simp only [carrier, profileRegion, dite_eq_left hL]
++      simp only [carrier, profileRegion, dif_pos hL]
+       exact hfg.smooth (selected i.2 hL).2
+     · intro p hp
+       have hfalse : False := by
+-        simp only [PhysicalCopyBounds.copyBandDomain, profileRegion, dite_eq_right hL, mem_empty_iff_false] at hp
++        simp only [PhysicalCopyBounds.copyBandDomain, profileRegion, dif_neg hL, mem_empty_iff_false] at hp
+       exact hfalse.elim
+   · intro m
+     obtain ⟨C, hC, p, hb⟩ := hfg.bound m
+@@ -953,14 +954,14 @@
+     intro i j hj x hx
+     by_cases hL : i.2 ∈ active (B := B) (N0 := N0)
+     · change x ∈ profileRegion (B := B) (N0 := N0) i.2 at hx
+-      simp only [profileRegion, dite_eq_left hL] at hx
++      simp only [profileRegion, dif_pos hL] at hx
+       change ‖iteratedFDeriv ℝ j (fun p => ((carrier (B := B) (N0 := N0) i.2 i.1).F p,
+         (carrier (B := B) (N0 := N0) i.2 i.1).G p)) x‖ ≤
+         C * ChartScales.S i.2.val.1 ^ p
+-      rw [carrier, dite_eq_left hL, ← selected_band i.2 hL]
++      rw [carrier, dif_pos hL, ← selected_band i.2 hL]
+       exact hb (selected i.2 hL).2 j hj x hx
+     · have hfalse : False := by
+-        simp only [PhysicalCopyBounds.copyBandDomain, profileRegion, dite_eq_right hL, mem_empty_iff_false] at hx
++        simp only [PhysicalCopyBounds.copyBandDomain, profileRegion, dif_neg hL, mem_empty_iff_false] at hx
+       exact hfalse.elim
+ 
+ theorem profileRegion_contains (L : PhysicalWaveSum.BandLabel) (k : Frequency)
+@@ -974,15 +975,15 @@
+   have hs := hc.2
+   by_cases hL : L ∈ active (B := B) (N0 := N0)
+   · change _ ∈ slowCell (B := B) (N0 := N0) L at hs
+-    simp only [slowCell, dite_eq_left hL, mem_preimage] at hs
++    simp only [slowCell, dif_pos hL, mem_preimage] at hs
+     rw [ActualSignedPhysicalData.slotSlow_eq_nativeSlow innerRadius_pos
+       (carrier (B := B) (N0 := N0) L k) ActualPrimary.h L.val.1 ActualPrimary.slots.radius j w hj]
+-    simp only [profileRegion, dite_eq_left hL]
++    simp only [profileRegion, dif_pos hL]
+     rw [← slowInput_common ActualPrimary.h L.val.1 (gap L) w]
+     exact ActualGaussianCoverage.actualSlowCore_inside ActualPrimary.certificate ActualPrimary.modulation
+       (ActualPrimary.choice B N0).prepared (selected (B := B) (N0 := N0) L hL).2 hs
+       (PhysicalMeanJetBounds.graph_time_pos ActualPrimary.h L.val.1 (gap L) hw)
+-  · simp only [slowCell, dite_eq_right hL, mem_empty_iff_false] at hs
++  · simp only [slowCell, dif_neg hL, mem_empty_iff_false] at hs
+ 
+ noncomputable def potentialCarrier (B N0 : ℕ) (i : Fin 3) :
+     PhysicalCopyBounds.CarrierBounds (potentialFamily B N0 i) (potentialCells B N0 i)
+@@ -1066,7 +1067,7 @@
+       (fun x => ChartScales.Q I.1.val.1 ^ (-ActualPrimary.h) •
+         potentialSource B N0 (i, I, k) I.1.val.1 x) sourceStrip.domain := by
+   intro x hx
+-  simp only [potentialFamily, ite_eq_left (sourceStrip_time hx)]
++  simp only [potentialFamily, if_pos (sourceStrip_time hx)]
+   rfl
+ 
+ theorem pressure_amplitude_source (B N0 : ℕ) (k : Frequency)
+@@ -1075,7 +1076,7 @@
+       (fun x => ChartScales.Q I.1.val.1 ^ (-(2 * CoordinateAlgebra.A ActualPrimary.h)) •
+         pressureSource B N0 (I, k) I.1.val.1 x) sourceStrip.domain := by
+   intro x hx
+-  simp only [pressureFamily, ite_eq_left (sourceStrip_time hx)]
++  simp only [pressureFamily, if_pos (sourceStrip_time hx)]
+   rfl
+ 
+ /-- The identity chart only needs its formula on the genuine source
+@@ -1128,9 +1129,9 @@
+     |(carrier (B := B) (N0 := N0) L k).axial| ≤ ActualPhaseJetBounds.phaseSize B N0 ∧
+     |(carrier (B := B) (N0 := N0) L k).radial| ≤ ActualPhaseJetBounds.phaseSize B N0 := by
+   by_cases hL : L ∈ active (B := B) (N0 := N0)
+-  · simp only [carrier, dite_eq_left hL, selectedCarrier, ActualSignedPhysicalData.carrier]
++  · simp only [carrier, dif_pos hL, selectedCarrier, ActualSignedPhysicalData.carrier]
+     exact ActualPhaseJetBounds.phase_constants_bound (selected L hL)
+-  · simp only [carrier, dite_eq_right hL, ActualSignedPhysicalData.carrier, abs_zero]
++  · simp only [carrier, dif_neg hL, ActualSignedPhysicalData.carrier, abs_zero]
+     have hP := (ActualPhaseJetBounds.one_le_phaseSize (B := B) (N0 := N0)).trans' zero_le_one
+     exact ⟨hP, hP, hP⟩
+ 
+@@ -1197,7 +1198,7 @@
+   apply (hv.const_smul (ChartScales.Q I.1.val.1 ^ (-ActualPrimary.h))).congr
+   intro x hx
+   have ht : 0 < x.1.1 := hx.2
+-  simp only [potentialFamily, ite_eq_left ht]
++  simp only [potentialFamily, if_pos ht]
+   rfl
+ 
+ theorem pressure_amplitude_smooth (B N0 : ℕ) (k : Frequency)
+@@ -1209,7 +1210,7 @@
+   apply (hsrc.const_smul (ChartScales.Q I.1.val.1 ^ (-(2 * CoordinateAlgebra.A ActualPrimary.h)))).congr
+   intro x hx
+   have ht : 0 < x.1.1 := hx.2
+-  simp only [pressureFamily, ite_eq_left ht, Function.comp_apply]
++  simp only [pressureFamily, if_pos ht, Function.comp_apply]
+ 
+ theorem commonLift_mem_paddedPast (n d : ℕ) {w : ProblemStatement.SpaceTime}
+     (hw : w ∈ PhysicalWaveSum.preterminal)
+@@ -1377,7 +1378,7 @@
+         (ActualPrimary.attachedRawVelocity l.1 l.2 y)) l m (nativeOfFull x) =
+       (ActualPrimary.chartCoefficients l.1 l.2).amplitude m x := by
+     rw [ActualPrimary.chartCoefficients_amplitude_copies l.1 l.2 m (CommonWindow.index_le hn.2)]
+-    simp only [periodized, PeriodizedWaveBounds.copySum, copied, ite_eq_left hn, ← tsum_const_smul'']
++    simp only [periodized, PeriodizedWaveBounds.copySum, copied, if_pos hn, ← tsum_const_smul'']
+     rw [coefficientScale_eq]
+     rfl
+   have he := periodized_cut_eq (CoordinateAlgebra.A ActualPrimary.h)
+@@ -1396,7 +1397,7 @@
+       (fun l : SignedLabel B N0 => ActualPrimary.attachedRawPressure l.1 l.2)
+       l m (nativeOfFull x) = (ActualPrimary.chartCoefficients l.1 l.2).pressure m x := by
+     rw [ActualPrimary.chartCoefficients_pressure_copies l.1 l.2 m (CommonWindow.index_le hn.2)]
+-    simp only [periodized, PeriodizedWaveBounds.copySum, copied, ite_eq_left hn, ← tsum_const_smul'']
++    simp only [periodized, PeriodizedWaveBounds.copySum, copied, if_pos hn, ← tsum_const_smul'']
+     rw [coefficientScale_eq]
+     rfl
+   have he := periodized_cut_eq (2 * CoordinateAlgebra.A ActualPrimary.h)
+@@ -1421,7 +1422,7 @@
+   have hl : bandLabel l ∈ active (B := B) (N0 := N0) := ⟨l, rfl⟩
+   apply sourceFamily_eq_some _ _ _ rfl (l, k)
+   simp only [sourceChoice, positiveIndex, ActualSignedPhysicalData.positiveIndex,
+-    dite_eq_left hl, selected_eq, ite_true]
++    dif_pos hl, selected_eq, ite_true]
+ 
+ theorem nativePressureSource_active (l : SignedLabel B N0) (k : Frequency) :
+     nativePressureSource B N0 (positiveIndex l, k) (BaseChartJets.cellBand l.2) =
+@@ -1429,7 +1430,7 @@
+   have hl : bandLabel l ∈ active (B := B) (N0 := N0) := ⟨l, rfl⟩
+   apply sourceFamily_eq_some _ _ _ rfl (l, k)
+   simp only [sourceChoice, positiveIndex, ActualSignedPhysicalData.positiveIndex,
+-    dite_eq_left hl, selected_eq, ite_true]
++    dif_pos hl, selected_eq, ite_true]
+ 
+ theorem dynamics_copyPoint_self (l : SignedLabel B N0) (k : Frequency) (x : Point) :
+     ActualPrimaryDynamics.copyPoint l.1 l.2 (BaseChartJets.cellBand l.2) k x =
+@@ -1514,7 +1515,7 @@
+         (CartesianCopySource.rotationMap (PhysicalGraphBounds.liftXY x)
+           (copyPotentialCoefficient l k (BaseChartJets.cellBand l.2)
+             (PhysicalClassBounds.cylindricalMap x, 0))) i := by
+-  simp only [potentialFamily, ite_eq_left ht, CartesianCopySource.rotatedSource,
++  simp only [potentialFamily, if_pos ht, CartesianCopySource.rotatedSource,
+     positiveIndex_band, nativePotentialSource_active]
+ 
+ theorem pressure_amplitude_active (l : SignedLabel B N0) (k : Frequency)
+@@ -1523,7 +1524,7 @@
+       ChartScales.Q (BaseChartJets.cellBand l.2) ^ (-(2 * CoordinateAlgebra.A ActualPrimary.h)) •
+         copyPressureCoefficient l k (BaseChartJets.cellBand l.2)
+           (PhysicalClassBounds.cylindricalMap x, 0) := by
+-  simp only [pressureFamily, ite_eq_left ht, positiveIndex_band, nativePressureSource_active]
++  simp only [pressureFamily, if_pos ht, positiveIndex_band, nativePressureSource_active]
+ 
+ theorem potential_term (l : SignedLabel B N0) (k : Frequency) (i : Fin 3)
+     (w : ProblemStatement.SpaceTime) :
+--- a/NavierStokes/JointResidualLimits.lean
++++ b/NavierStokes/JointResidualLimits.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.SpacetimeEndpoint
+ import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+ 
+@@ -135,7 +136,7 @@
+   by_cases hx : x = 0
+   · subst x
+     simpa only [boundaryLimits_zero] using hzero n
+-  · simp only [boundaryLimits, dite_eq_right hx]
++  · simp only [boundaryLimits, dif_neg hx]
+     exact (Classical.choice (hext x hx)).jet_tendsto n
+ 
+ theorem boundaryLimits_continuous {f : SpaceTime → V} (hzero : VanishingJointJets f)
+--- a/NavierStokes/LocalPhysicalCopyBounds.lean
++++ b/NavierStokes/LocalPhysicalCopyBounds.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.PhysicalCopyBounds
+ import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+ 
+@@ -85,7 +86,7 @@
+     (hb : ∀ y ∈ U, ‖iteratedFDeriv ℝ j f y‖ ≤ B) :
+     ‖iteratedFDeriv ℝ j f x‖ ≤ B := by
+   have hcont : ContinuousAt (iteratedFDeriv ℝ j f) x :=
+-    (hf.iteratedFDeriv_right (m := 0) (by simp)).continuousAt
++    (hf.iteratedFDeriv_right (m := 0) (by first | exact WithTop.coe_le_coe.2 le_top | simp)).continuousAt
+   have : NeBot (𝓝[U] x) := mem_closure_iff_nhdsWithin_neBot.mp hx
+   have ht : Tendsto (fun y => ‖iteratedFDeriv ℝ j f y‖) (𝓝[U] x)
+       (𝓝 ‖iteratedFDeriv ℝ j f x‖) := hcont.norm.mono_left inf_le_left
+--- a/NavierStokes/LoopVariance.lean
++++ b/NavierStokes/LoopVariance.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.SmoothLoop
+ import Mathlib.Probability.Moments.MGFAnalytic
+ import Mathlib.Analysis.Analytic.IsolatedZeros
+@@ -745,7 +746,7 @@
+   by_cases hp : p = 0
+   · subst p
+     rw [tiltVariance_zero_parameter, extendedExpTilt_variance_zero]
+-  · simp only [extendedExpTilt, ite_eq_right hp]
++  · simp only [extendedExpTilt, if_neg hp]
+     rw [expTilt_variance, tiltVariance_formula d p μ hp]
+     rfl
+ 
+@@ -816,7 +817,7 @@
+   by_cases hp : p = 0
+   · subst p
+     simp [extendedExpTilt, regularizedTilt, regularizedDensitySlope_zero, cosineTilt]
+-  · simp only [extendedExpTilt, ite_eq_right hp, regularizedTilt, expTilt]
++  · simp only [extendedExpTilt, if_neg hp, regularizedTilt, expTilt]
+     rw [← regularizedDensitySlope_identity (μ * p) θ]
+     field_simp
+ 
+--- a/NavierStokes/MatchingConeBounds.lean
++++ b/NavierStokes/MatchingConeBounds.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.MatchingDebtBounds
+ import NavierStokes.OutgoingEntranceCone
+ 
+@@ -358,7 +359,7 @@
+     have he : (fun e => c.seedU (X, e)) =
+         fun e => c.reference.axialVelocity c.activationTime c.kappa c.axialWidth (c.reference.logTime X, e) := by
+       funext e
+-      exact ite_eq_right hx
++      exact if_neg hx
+     have hp : (X, eta) ∈ A.referenceInput.radialDomain.carrier :=
+       ⟨lt_of_lt_of_le (by norm_num) (mul_nonneg A.scale_pos.le hX), hηJ⟩
+     have hseed : ContDiffAt ℝ ∞ (fun e => c.seedU (X, e)) eta :=
+@@ -499,7 +500,7 @@
+   · exact (c.f_before_Xi hi).trans
+       (ShapeTransition.shapeField_before NominalProfile.Xi_pos c.shapeTime_pos hi _ _ _).symm
+   · change c.f p = _
+-    rw [NominalProfile.Controls.f, ite_eq_right hi, hE]
++    rw [NominalProfile.Controls.f, if_neg hi, hE]
+     exact mul_div_cancel_left₀ _ (Real.sqrt_pos.mpr (show 0 < 2 * p.1 by
+       have := NominalProfile.Xi_pos.trans (lt_of_not_ge hi)
+       positivity)).ne'
+--- a/NavierStokes/ModulatedCone.lean
++++ b/NavierStokes/ModulatedCone.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ParametricModulation
+ import NavierStokes.StressActivation
+ import NavierStokes.UniformCone
+@@ -659,11 +660,11 @@
+     have hu' := (hbu n hn X hX' η hη).2
+     simp only [iteratedDeriv_zero] at hf' hu'
+     simpa only [ModulatedHistories.localizedF, ModulatedHistories.localizedU,
+-      ModulatedHistories.splice, ite_eq_left hX, ModulatedHistories.rawF, ModulatedHistories.rawU] using
++      ModulatedHistories.splice, if_pos hX, ModulatedHistories.rawF, ModulatedHistories.rawU] using
+       And.intro (hf'.trans (div_le_div_of_nonneg_right (le_max_left _ _) hn0))
+         (hu'.trans (div_le_div_of_nonneg_right (le_max_right _ _) hn0))
+   · simp only [ModulatedHistories.localizedF, ModulatedHistories.localizedU,
+-      ModulatedHistories.splice, ite_eq_right hX, sub_self, abs_zero, and_self]
++      ModulatedHistories.splice, if_neg hX, sub_self, abs_zero, and_self]
+     exact div_nonneg (hCf.trans (le_max_left _ _)) hn0
+ 
+ /-- Each actual localized profile history has the constructed integral
+@@ -767,7 +768,7 @@
+   have hint : p.1 ∈ Ioo W.left W.right :=
+     ⟨lt_of_le_of_ne hp.1 (Ne.symm hl), lt_of_le_of_ne hp.2 hr⟩
+   filter_upwards [(isOpen_Ioo.preimage continuous_fst).mem_nhds hint] with q hq
+-  exact ite_eq_left ⟨hq.1, hq.2.le⟩
++  exact if_pos ⟨hq.1, hq.2.le⟩
+ 
+ /-- The endpoint collars make the localized functions locally equal to
+ the raw modulated functions even at both endpoints of the closed window. -/
+@@ -1467,7 +1468,7 @@
+     · exact contDiff_const
+   have hcoeff : ∀ n : ℝ, N₀ ≤ n → 1 ≤ n → JetBounds.FiniteJetBound 1 (c n) J (Cc / n) := by
+     intro n hn _
+-    simpa only [c, dite_eq_left hn] using hjet n hn
++    simpa only [c, dif_pos hn] using hjet n hn
+   obtain ⟨Nc, hNc, hcone⟩ := profiles_trueCone W r f E U hK hKW ha hm hp₁ hp₂ hf hE hU haK
+     S hS hSW haNom hbNom hrelaxed hScone P Q hPf hPU hQf hQU hP0 J hJ hTJ hTD hTD'
+     h hL hpos hstock₁ hstock₂ hBK hends hphys patch hgap A hA c hc N₀ Cc hCc.le hcoeff
+@@ -1485,7 +1486,7 @@
+   · intro η hη X hX
+     have hmom : FiveProfileMoments.physicalMoments patch b (A η) (G η) (c N η) =
+         ModulatedHistories.repairDebt W r f E U N η := by
+-      simpa only [c, dite_eq_left hrn] using (hsolve N hrn η (hJV N hrn hη)).1
++      simpa only [c, dif_pos hrn] using (hsolve N hrn η (hJV N hrn hη)).1
+     have hs := ModulatedHistories.actual_histories_restored W r f E U ha hm hp₂ hf hE hU
+       patch hgap b A G (c N) N η X hX (hApos η).ne' (hpatchU η hη) (hpatchE η hη) hmom
+     apply sub_eq_zero.mp
+--- a/NavierStokes/ModulatedExterior.lean
++++ b/NavierStokes/ModulatedExterior.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.BaseExterior
+ import NavierStokes.ConstructedSlowBase
+ 
+@@ -448,10 +449,10 @@
+   fun z => if z.1 < 1 then p z else heatPressureField C h z
+ 
+ theorem completedVelocity_before (C h : ℝ) (u : VelocityField) {z : SpaceTime}
+-    (ht : z.1 < 1) : completedVelocity C h u z = u z := ite_eq_left ht
++    (ht : z.1 < 1) : completedVelocity C h u z = u z := if_pos ht
+ 
+ theorem completedPressure_before (C h : ℝ) (p : PressureField) {z : SpaceTime}
+-    (ht : z.1 < 1) : completedPressure C h p z = p z := ite_eq_left ht
++    (ht : z.1 < 1) : completedPressure C h p z = p z := if_pos ht
+ 
+ /-- Joint one-sided smooth extension of any fields with the proved heat
+ exterior.  The hypotheses are instantiated below from the coefficient and
+@@ -473,13 +474,13 @@
+     by_cases ht : z.1 < 1
+     · rw [completedVelocity_before C h u ht]
+       exact hu (hExt z hz ht)
+-    · exact ite_eq_right ht
++    · exact if_neg ht
+   have heP : EqOn (completedPressure C h p) (heatPressureField C h) U := by
+     intro z hz
+     by_cases ht : z.1 < 1
+     · rw [completedPressure_before C h p ht]
+       exact hp (hExt z hz ht)
+-    · exact ite_eq_right ht
++    · exact if_neg ht
+   have hsub : U ∩ (Iic 1 ×ˢ (univ : Set Space)) ⊆ closedCartesianHeatDomain :=
+     fun z hz => ⟨hz.2.1, hrad z hz.1⟩
+   exact ⟨U, hU, hUx, heU, heP,
+--- a/NavierStokes/ModulatedHistories.lean
++++ b/NavierStokes/ModulatedHistories.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ParametricModulation
+ import NavierStokes.ShapeTransition
+ import NavierStokes.FiveProfileMoments
+@@ -335,7 +336,7 @@
+     have hn : {q : Point | q.1 ∈ Ioo W.left W.right} ∈ 𝓝 p :=
+       (isOpen_Ioo.preimage continuous_fst).mem_nhds hin
+     filter_upwards [hn] with q hq
+-    exact ite_eq_left ⟨hq.1, hq.2.le⟩
++    exact if_pos ⟨hq.1, hq.2.le⟩
+   · have hout : p.1 < W.left ∨ W.right < p.1 := by
+       simp only [mem_Ioo, not_and_or, not_lt] at hin
+       rcases hin with h | h
+@@ -367,7 +368,7 @@
+       density f U (X, eta) i =
+       (Ioc W.left W.right).indicator (fun s => densityDifference r f E U N (s, eta) i) X := by
+   by_cases hX : X ∈ Ioc W.left W.right
+-  · simp only [localizedF, localizedU, density, splice, hX, ite_eq_left, indicator_of_mem,
++  · simp only [localizedF, localizedU, density, splice, hX, if_pos, indicator_of_mem,
+       densityDifference, Pi.sub_apply]
+   · simp only [localizedF, localizedU, density, splice, hX, ite_false,
+       sub_self]
+--- a/NavierStokes/NativeBandExtension.lean
++++ b/NavierStokes/NativeBandExtension.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.WaveEdgeExtension
+ import NavierStokes.ActualSignedGeometry
+ 
+@@ -46,7 +47,7 @@
+     (hs : IsOpen s) (hf : ContDiffAt ℝ ∞ f x) (hx : x ∈ closure s)
+     (hz : ∀ y ∈ s, f y = 0) (n : ℕ) : iteratedFDeriv ℝ n f x = 0 := by
+   have hc : ContinuousAt (iteratedFDeriv ℝ n f) x :=
+-    (hf.iteratedFDeriv_right (m := 0) (by simp)).continuousAt
++    (hf.iteratedFDeriv_right (m := 0) (by first | exact WithTop.coe_le_coe.2 le_top | simp)).continuousAt
+   have : NeBot (𝓝[s] x) := mem_closure_iff_nhdsWithin_neBot.mp hx
+   have hlim : Tendsto (fun y => ‖iteratedFDeriv ℝ n f y‖) (𝓝[s] x)
+       (𝓝 ‖iteratedFDeriv ℝ n f x‖) := hc.norm.mono_left inf_le_left
+--- a/NavierStokes/NaturalAxisCoefficients.lean
++++ b/NavierStokes/NaturalAxisCoefficients.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.AnalyticCoefficientBounds
+ import NavierStokes.AnalyticPrimitive
+ import NavierStokes.NaturalAxisRange
+@@ -290,9 +291,9 @@
+   rw [boundedAxisElement, coefficient_smul,
+     (unitHolomorphic_of_bound hB hf hb).coefficient_toAxisSpace hε hερ n hx]
+   by_cases hn : n = 0
+-  · rw [ite_eq_left hn, ite_eq_left hn, Complex.div_ofReal_re]
++  · rw [if_pos hn, if_pos hn, Complex.div_ofReal_re]
+     exact mul_div_cancel₀ _ hB.ne'
+-  · rw [ite_eq_right hn, ite_eq_right hn, mul_zero]
++  · rw [if_neg hn, if_neg hn, mul_zero]
+ 
+ /-- A finite family of actual degree-zero fields, all using the same
+ positive parameter radius and the same finite norm bound. -/
+@@ -385,13 +386,13 @@
+     (v : CoefficientFamily h j σ P) (k : Field) :
+     NaturalAxisBridge.RadiallyConstant window v.epsilon (v.elements k) := by
+   intro n hn x hx
+-  rw [v.coefficient_eq k n x hx, ite_eq_right hn]
++  rw [v.coefficient_eq k n x hx, if_neg hn]
+ 
+ theorem CoefficientFamily.value {h j σ : ℝ} {P : ℝ → ℝ}
+     (v : CoefficientFamily h j σ P) (k : Field) {x : ℝ} (hx : x ∈ window.interval) :
+     NaturalAxisBridge.inputValue window v.epsilon (v.elements k) x =
+       realField h j σ P k x := by
+-  exact (v.coefficient_eq k 0 x hx).trans (ite_eq_left rfl)
++  exact (v.coefficient_eq k 0 x hx).trans (if_pos rfl)
+ 
+ theorem CoefficientFamily.compatible {h j σ : ℝ} {P : ℝ → ℝ}
+     (v : CoefficientFamily h j σ P) :
+--- a/NavierStokes/NaturalCoefficientBridge.lean
++++ b/NavierStokes/NaturalCoefficientBridge.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActualSlowAxis
+ import NavierStokes.SlowResidualMatching
+ 
+@@ -42,7 +43,7 @@
+     partialX (partialX f) w = iteratedDeriv 2 (fun x => f (x, w.2)) w.1 := by
+   have hfx : DifferentiableAt ℝ (partialX f) w :=
+     (SimilarityProfile.partialX_smoothAt hf (m := 1)
+-      (by norm_num)).differentiableAt (by norm_num)
++      (by first | exact WithTop.coe_le_coe.2 le_top | norm_num)).differentiableAt (by norm_num)
+   rw [partialX_eq_slice hfx, iteratedDeriv_succ, iteratedDeriv_one]
+   have he : (fun x => partialX f (x, w.2)) =ᶠ[𝓝 w.1]
+       deriv (fun x => f (x, w.2)) := by
+--- a/NavierStokes/NaturalProfile.lean
++++ b/NavierStokes/NaturalProfile.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.NaturalAxisCoefficients
+ import NavierStokes.AxisReference
+ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+@@ -96,7 +97,7 @@
+   have hs := sliceY_smooth hF hp
+   have hs' : ContDiffAt ℝ 1 (deriv (fun Y : ℝ => F (Y, p.2))) (Λ * p.1) := by
+     exact (hs.fderiv_right (m := 1)
+-        (by simp)).clm_apply
++        (by first | exact WithTop.coe_le_coe.2 le_top | simp)).clm_apply
+         contDiffAt_const
+   have hd := ((hs'.differentiableAt (by norm_num)).hasDerivAt.comp p.1
+     ((hasDerivAt_id p.1).const_mul Λ)).const_mul Λ
+--- a/NavierStokes/NominalConeAssembly.lean
++++ b/NavierStokes/NominalConeAssembly.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.NominalProfile
+ import NavierStokes.MatchingDebtBounds
+ import NavierStokes.OutgoingCone
+@@ -227,9 +228,9 @@
+     W.profiles.f p = (W.controls.profiles W.separated).f p := by
+   change W.controls.extendedf W.heat.coefficients p = W.controls.f p
+   by_cases hXi : p.1 ≤ NominalProfile.Xi
+-  · simp only [Controls.extendedf, ite_eq_left hXi]
+-  · rw [Controls.extendedf, ite_eq_right hXi,
+-      W.controls.extendedE_before W.heat.coefficients hp, Controls.f, ite_eq_right hXi]
++  · simp only [Controls.extendedf, if_pos hXi]
++  · rw [Controls.extendedf, if_neg hXi,
++      W.controls.extendedE_before W.heat.coefficients hp, Controls.f, if_neg hXi]
+ 
+ theorem prefix_histories (r : HistoryRow) {X eta : ℝ} (hX : 0 ≤ X)
+     (hR : X ≤ W.controls.heatJoin) :
+--- a/NavierStokes/NominalProfile.lean
++++ b/NavierStokes/NominalProfile.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.OutgoingDilation
+ import NavierStokes.OutgoingHistories
+ import NavierStokes.NaturalEntrance
+@@ -398,10 +399,10 @@
+   if p.1 ≤ r then inner p else outer p
+ 
+ theorem splice_inner {r : ℝ} (inner outer : Field) {p : Point} (hp : p.1 ≤ r) :
+-    splice r inner outer p = inner p := ite_eq_left hp
++    splice r inner outer p = inner p := if_pos hp
+ 
+ theorem splice_outer {r : ℝ} (inner outer : Field) {p : Point} (hp : r < p.1) :
+-    splice r inner outer p = outer p := ite_eq_right (not_le.mpr hp)
++    splice r inner outer p = outer p := if_neg (not_le.mpr hp)
+ 
+ noncomputable def baseU (F : Profile) (C : ℝ) (oldU : Field) : Field :=
+   splice matchFraction (preparedU F C oldU) F.U
+@@ -730,7 +731,7 @@
+ noncomputable def f (p : Point) : ℝ :=
+   if p.1 ≤ Xi then c.seedF p else c.E p / Real.sqrt (2 * p.1)
+ 
+-theorem f_before_Xi {p : Point} (hp : p.1 ≤ Xi) : c.f p = c.seedF p := ite_eq_left hp
++theorem f_before_Xi {p : Point} (hp : p.1 ≤ Xi) : c.f p = c.seedF p := if_pos hp
+ 
+ theorem E_eq_sqrt_mul_f
+     (hsep : ShapeTransition.separation c.shapeTime A.normalization F.data.core.P ≤ Real.exp (-8))
+@@ -738,7 +739,7 @@
+   by_cases hp : p.1 ≤ Xi
+   · rw [c.f_before_Xi hp]
+     exact (c.physical_before_Xi hsep hp).2
+-  · rw [f, ite_eq_right hp, mul_div_cancel₀ _
++  · rw [f, if_neg hp, mul_div_cancel₀ _
+       (Real.sqrt_pos.2 (mul_pos (by norm_num : (0 : ℝ) < 2) hX)).ne']
+ 
+ theorem natural_prefix
+@@ -1873,7 +1874,7 @@
+     have := mul_le_mul_of_nonneg_left hscale Xi_pos.le
+     norm_num [Xi] at *
+     linarith
+-  rw [heatedf, ite_eq_left (hp.trans hb)]
++  rw [heatedf, if_pos (hp.trans hb)]
+   exact c.natural_prefix hsep hscale hp
+ 
+ theorem heatedE_smooth {B : ℝ} (w : HeatedOutgoing.CompensationWitness F c.radius B)
+@@ -2214,7 +2215,7 @@
+       c.heatedE coef p = c.seedProfiles.E p := by
+   have hc := c.physical_before_Xi hsep hp
+   refine ⟨?_, hc.1, ?_⟩
+-  · rw [heatedf, ite_eq_left hp, c.f_before_Xi hp]
++  · rw [heatedf, if_pos hp, c.f_before_Xi hp]
+     rfl
+   · rw [c.heatedE_before coef (hp.trans (c.Xi_lt_heatJoin hsep).le), hc.2]
+     rfl
+@@ -2329,9 +2330,9 @@
+     (hsep : c.separation ≤ Real.exp (-8)) {p : Point} (hX : 0 < p.1) :
+     c.extendedE coef p = Real.sqrt (2 * p.1) * c.extendedf coef p := by
+   by_cases hp : p.1 ≤ Xi
+-  · rw [extendedf, ite_eq_left hp, c.extendedE_before coef (hp.trans (c.Xi_lt_heatJoin hsep).le)]
++  · rw [extendedf, if_pos hp, c.extendedE_before coef (hp.trans (c.Xi_lt_heatJoin hsep).le)]
+     exact c.E_eq_sqrt_mul_f hsep hX
+-  · rw [extendedf, ite_eq_right hp, mul_div_cancel₀ _
++  · rw [extendedf, if_neg hp, mul_div_cancel₀ _
+       (Real.sqrt_pos.2 (show 0 < 2 * p.1 by positivity)).ne']
+ 
+ theorem extendedE_smoothAt {B : ℝ} (w : ExtendedHeatedOutgoing.Witness F c.radius B)
+@@ -2355,7 +2356,7 @@
+   · have hb : p.1 < Xi := (le_of_not_gt hX).trans_lt Xi_pos
+     apply (c.f_smoothAt hsep hp.1.1 hp.1.2).congr_of_eventuallyEq
+     filter_upwards [continuousAt_fst.eventually (Iio_mem_nhds hb)] with q hq
+-    exact ite_eq_left hq.le
++    exact if_pos hq.le
+ 
+ noncomputable def extendedProfiles {B : ℝ} (w : ExtendedHeatedOutgoing.Witness F c.radius B)
+     (hsep : c.separation ≤ Real.exp (-8)) : ProfileHistories.Profiles c.extendedDomain where
+@@ -2406,7 +2407,7 @@
+ theorem extended_seed_fields (coef : ℝ → ExtendedHeatedOutgoing.Coeff)
+     (hsep : c.separation ≤ Real.exp (-8)) {p : Point} (hp : p.1 ≤ Xi) :
+     c.extendedf coef p = c.seedProfiles.f p ∧ c.U p = c.seedProfiles.U p := by
+-  rw [extendedf, ite_eq_left hp, c.f_before_Xi hp]
++  rw [extendedf, if_pos hp, c.f_before_Xi hp]
+   exact ⟨rfl, (c.physical_before_Xi hsep hp).1⟩
+ 
+ theorem extended_seed_pressure (coef : ℝ → ExtendedHeatedOutgoing.Coeff)
+--- a/NavierStokes/OutgoingSchedule.lean
++++ b/NavierStokes/OutgoingSchedule.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.FlatPrimitive
+ import NavierStokes.LocalizedMomentRepair
+ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+@@ -246,7 +247,7 @@
+   · simp [dropCoefficient, hy]
+   · have hlo := sigma_nonneg (Real.log y / m)
+     have hhi := sigma_le_one (Real.log y / m)
+-    simp only [dropCoefficient, ite_eq_right hy]
++    simp only [dropCoefficient, if_neg hy]
+     constructor <;> linarith
+ 
+ def initialAxial (m : ℝ) (p : ℝ × ℝ) : ℝ := dropCoefficient m p.1 * p.2
+--- a/NavierStokes/ParametricODE.lean
++++ b/NavierStokes/ParametricODE.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.TangentODE
+ import Mathlib.Analysis.Normed.Operator.Banach
+ import Mathlib.Analysis.Calculus.ContDiff.Operations
+@@ -132,7 +133,7 @@
+   initial := 0
+   field := fun t x => extend hab A t x
+   lip := ‖A‖₊
+-  lipschitz := fun t _ => (extend hab A t).lipschitzWith.weaken (A.norm_coe_le_norm _)
++  lipschitz := fun t _ => (extend hab A t).lipschitz.weaken (A.norm_coe_le_norm _)
+   continuous := by
+     have he : Continuous (fun t : Icc a b => extend hab A t) :=
+       (continuous_extend hab A).comp continuous_subtype_val
+--- a/NavierStokes/ParticularCopyBounds.lean
++++ b/NavierStokes/ParticularCopyBounds.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.SignedCopyBounds
+ import NavierStokes.ParticularWaveBounds
+ 
+@@ -325,7 +326,7 @@
+   classical
+   let hex : ∃ j : Frequency, x ∈ K.carrier n j := ⟨k,hx⟩
+   unfold nativeEnvelope
+-  rw [dite_eq_left hex]
++  rw [dif_pos hex]
+   have hchoose : Classical.choose hex = k :=
+     K.unique n (Classical.choose hex) k x (Classical.choose_spec hex) hx
+   rw [hchoose]
+--- a/NavierStokes/ParticularWaveAssembly.lean
++++ b/NavierStokes/ParticularWaveAssembly.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.HarmonicResidual
+ import NavierStokes.ErrorHarmonics
+ import NavierStokes.ParticularWaveBounds
+@@ -38,13 +39,13 @@
+   change Finsupp.single j (fun x => a x / 2) m x +
+     conj (Finsupp.single j (fun x => a x / 2) (-m) x) = _
+   by_cases hm : j = m <;> by_cases hn : j = -m
+-  · simp only [Finsupp.single_apply, ite_eq_left hm, ite_eq_left hn, ite_eq_left hm.symm, ite_eq_left hn.symm]
+-  · simp only [Finsupp.single_apply, ite_eq_left hm, ite_eq_right hn, ite_eq_left hm.symm,
+-      ite_eq_right (Ne.symm hn), Pi.zero_apply]
+-  · simp only [Finsupp.single_apply, ite_eq_right hm, ite_eq_left hn, ite_eq_right (Ne.symm hm),
+-      ite_eq_left hn.symm, Pi.zero_apply]
+-  · simp only [Finsupp.single_apply, ite_eq_right hm, ite_eq_right hn, ite_eq_right (Ne.symm hm),
+-      ite_eq_right (Ne.symm hn), Pi.zero_apply]
++  · simp only [Finsupp.single_apply, if_pos hm, if_pos hn, if_pos hm.symm, if_pos hn.symm]
++  · simp only [Finsupp.single_apply, if_pos hm, if_neg hn, if_pos hm.symm,
++      if_neg (Ne.symm hn), Pi.zero_apply]
++  · simp only [Finsupp.single_apply, if_neg hm, if_pos hn, if_neg (Ne.symm hm),
++      if_pos hn.symm, Pi.zero_apply]
++  · simp only [Finsupp.single_apply, if_neg hm, if_neg hn, if_neg (Ne.symm hm),
++      if_neg (Ne.symm hn), Pi.zero_apply]
+ 
+ /-- Pairing each signed Fourier source introduces no extra factor of two.
+ Every coefficient is recovered exactly, including the absent mean. -/
+@@ -65,7 +66,7 @@
+   rw [he]
+   simp only [neg_mem_modes]
+   by_cases hm : m ∈ modes N
+-  · simp only [ite_eq_left hm, hc m x, map_div₀, map_ofNat, starRingEnd_self_apply]
++  · simp only [if_pos hm, hc m x, map_div₀, map_ofNat, starRingEnd_self_apply]
+     ring
+   · have hz : c m = 0 := by
+       by_cases hm0 : m = 0
+@@ -73,7 +74,7 @@
+       · apply Finsupp.notMem_support_iff.mp
+         intro hs
+         exact hm ((mem_modes N m).mpr ⟨hm0, hN m hs⟩)
+-    simp only [ite_eq_right hm, hz, Pi.zero_apply, map_zero, add_zero]
++    simp only [if_neg hm, hz, Pi.zero_apply, map_zero, add_zero]
+ 
+ /-- The actual source coefficient, with no convention-dependent scaling. -/
+ noncomputable def residualSource {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
+@@ -121,10 +122,10 @@
+   constructor
+   · intro n i
+     funext x
+-    simp only [modeBlock, pair_apply, neg_zero, ite_eq_right (Ne.symm hj), map_zero, add_zero, Pi.zero_apply]
++    simp only [modeBlock, pair_apply, neg_zero, if_neg (Ne.symm hj), map_zero, add_zero, Pi.zero_apply]
+   · intro n
+     funext x
+-    simp only [modeBlock, pair_apply, neg_zero, ite_eq_right (Ne.symm hj), map_zero, add_zero, Pi.zero_apply]
++    simp only [modeBlock, pair_apply, neg_zero, if_neg (Ne.symm hj), map_zero, add_zero, Pi.zero_apply]
+ 
+ theorem pair_class {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
+     {s : StripData D} {w : ℕ → D → ℝ} {α : ℝ} {a : ℕ → D → ℂ}
+@@ -135,13 +136,13 @@
+   have hz := MemClass.zero (s := s) (α := α) (E := ℂ) ha.weight_nonneg
+   by_cases hm : m = j <;> by_cases hm' : -m = j
+   · have h := hp.add hn
+-    simp only [pair_apply, ite_eq_left hm, ite_eq_left hm', div_eq_mul_inv, one_mul, mul_comm] at h ⊢
++    simp only [pair_apply, if_pos hm, if_pos hm', div_eq_mul_inv, one_mul, mul_comm] at h ⊢
+     exact h
+-  · simpa only [pair_apply, ite_eq_left hm, ite_eq_right hm', div_eq_mul_inv, one_mul, mul_comm,
++  · simpa only [pair_apply, if_pos hm, if_neg hm', div_eq_mul_inv, one_mul, mul_comm,
+       map_zero, add_zero] using hp
+-  · simp only [pair_apply, ite_eq_right hm, ite_eq_left hm', div_eq_mul_inv, one_mul, mul_comm, zero_add] at hn ⊢
++  · simp only [pair_apply, if_neg hm, if_pos hm', div_eq_mul_inv, one_mul, mul_comm, zero_add] at hn ⊢
+     exact hn
+-  · simpa only [pair_apply, ite_eq_right hm, ite_eq_right hm', map_zero, add_zero] using hz
++  · simpa only [pair_apply, if_neg hm, if_neg hm', map_zero, add_zero] using hz
+ 
+ theorem modeBlock_classes {D : Type} [NormedAddCommGroup D] [NormedSpace ℝ D]
+     {s : StripData D} {W : ℕ → D → ℝ} {α γ : ℝ}
+@@ -1864,7 +1865,7 @@
+     (fun n x hx => hW n _ hx) ?_ ?_
+   · exact hh.1
+   · intro j hj
+-    simp only [goodFamily, dite_eq_left hj]
++    simp only [goodFamily, dif_pos hj]
+     apply nativeSlice_waveClass
+     exact (C j hj).local_result.2.2.2.1.mono_weight hw
+       (fun n x hx => mul_le_mul_of_nonneg_left (hCW j hj n x hx) (Real.sqrt_nonneg _))
+@@ -1876,7 +1877,7 @@
+   have hj (j : ℤ) (h : j ∈ modes N) : UnweightedClass (sectionStrip D.strip) β
+       (fun n x => ErrorHarmonics.conjugatePair j
+         (fun x => D.gaussianFamily C j n (angleShuffle (x,0)) i) m x) := by
+-    simp only [gaussianFamily, dite_eq_left h]
++    simp only [gaussianFamily, dif_pos h]
+     exact pair_class (CurlClassBounds.class_component (nativeSlice_class ((C j h).gaussian_flat β)) i) j m
+   have hh := MemClass.sum (modes N)
+     (fun j n x => ErrorHarmonics.conjugatePair j
+@@ -1899,7 +1900,7 @@
+     (fun j n x => D.goodFamily C j n (angleShuffle (x,0)))
+     (fun j n x => D.gaussianFamily C j n (angleShuffle (x,0))) n x
+   intro j hj i
+-  simp only [goodFamily, gaussianFamily, dite_eq_left hj]
++  simp only [goodFamily, gaussianFamily, dif_pos hj]
+   exact (C j hj).section_cancellation n x hx i
+ 
+ end AssemblyData
+--- a/NavierStokes/PastExtension.lean
++++ b/NavierStokes/PastExtension.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.TimeLocalization
+ import NavierStokes.ResidualRegularity
+ import NavierStokes.SpacetimeEndpoint
+@@ -33,7 +34,7 @@
+ 
+ theorem zeroBefore_of_nonneg (g : SpaceTime → V) {t : ℝ} (ht : 0 ≤ t) (x : Space) :
+     zeroBefore g (t, x) = g (t, x) := by
+-  simp only [zeroBefore, ht, ite_eq_left]
++  simp only [zeroBefore, ht, if_pos]
+ 
+ theorem zeroBefore_of_neg (g : SpaceTime → V) {t : ℝ} (ht : t < 0) (x : Space) :
+     zeroBefore g (t, x) = 0 := by
+@@ -63,8 +64,8 @@
+     zeroBefore g =ᶠ[𝓝 (0, x)] (fun _ => 0) := by
+   filter_upwards [hzero] with z hz
+   by_cases ht : 0 ≤ z.1
+-  · simpa only [zeroBefore, ite_eq_left ht] using hz
+-  · simp only [zeroBefore, ite_eq_right ht]
++  · simpa only [zeroBefore, if_pos ht] using hz
++  · simp only [zeroBefore, if_neg ht]
+ 
+ /-- The zero germ also preserves every local derivative at time zero. -/
+ theorem zeroBefore_eventuallyEq_nonneg {g : SpaceTime → V}
+@@ -104,7 +105,7 @@
+   by_cases hnonneg : 0 ≤ t
+   · rw [zeroBefore_of_nonneg g hnonneg, zeroBefore_of_nonneg g hnonneg]
+     exact hg t ⟨hnonneg, ht⟩ x i
+-  · simp only [zeroBefore, ite_eq_right hnonneg]
++  · simp only [zeroBefore, if_neg hnonneg]
+ 
+ end Generic
+ 
+--- a/NavierStokes/PeriodicIntegration.lean
++++ b/NavierStokes/PeriodicIntegration.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ProblemStatement
+ import Mathlib.MeasureTheory.Integral.DivergenceTheorem
+ import Mathlib.MeasureTheory.Measure.OpenPos
+@@ -160,7 +161,7 @@
+     intro k y
+     by_cases hk : k = i
+     · subst k
+-      simp only [F, ite_eq_left rfl, g]
++      simp only [F, if_pos rfl, g]
+       rw [insertNth_one_eq, map_add, toSpace_single]
+       exact hp _ i
+     · simp [F, hk]
+--- a/NavierStokes/PeriodicPaperScalingSupport.lean
++++ b/NavierStokes/PeriodicPaperScalingSupport.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.PeriodicPaperSupport
+ import NavierStokes.R3.ParabolicDefinitions
+ import NavierStokes.R3.ParabolicSupport
+@@ -27,7 +28,7 @@
+       apply hne
+       simp only [NavierStokesR3.ParabolicScaling.velocity,
+         NavierStokesR3.ParabolicScaling.pull,
+-        NavierStokesR3.ParabolicScaling.zeroBefore, ht0, ite_eq_left, hz, smul_zero]
++        NavierStokesR3.ParabolicScaling.zeroBefore, ht0, if_pos, hz, smul_zero]
+     apply hK
+     refine ⟨l • x, hc.velocity_support _ ⟨ht0, hclock⟩ (subset_tsupport _ hu), ?_⟩
+     simp [smul_smul, hl.ne']
+@@ -52,7 +53,7 @@
+       apply hne
+       simp only [NavierStokesR3.ParabolicScaling.pressure,
+         NavierStokesR3.ParabolicScaling.pull,
+-        NavierStokesR3.ParabolicScaling.zeroBefore, ht0, ite_eq_left, hz, smul_zero]
++        NavierStokesR3.ParabolicScaling.zeroBefore, ht0, if_pos, hz, smul_zero]
+     apply hK
+     refine ⟨l • x, hc.pressure_support _ ⟨ht0, hclock⟩ (subset_tsupport _ hp), ?_⟩
+     simp [smul_smul, hl.ne']
+--- a/NavierStokes/PeriodicPaperSupport.lean
++++ b/NavierStokes/PeriodicPaperSupport.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.PeriodicLocalization
+ import NavierStokes.R3.ProblemStatement
+ import Mathlib.Analysis.Calculus.FDeriv.Const
+@@ -30,7 +31,7 @@
+ 
+ theorem beforeOne_eq {V : Type*} [Zero V] (g : SpaceTime → V)
+     {z : SpaceTime} (hz : z.1 < 1) : beforeOne g z = g z := by
+-  simp only [beforeOne, ite_eq_left hz]
++  simp only [beforeOne, if_pos hz]
+ 
+ theorem beforeOne_eventuallyEq {V : Type*} [Zero V] (g : SpaceTime → V)
+     {z : SpaceTime} (hz : z.1 < 1) : beforeOne g =ᶠ[𝓝 z] g := by
+@@ -50,8 +51,8 @@
+     SupportedInCube r (beforeOne g) := by
+   intro z hz
+   by_cases ht : z.1 < 1
+-  · exact hg z.1 ht z.2 (by simpa only [beforeOne, ite_eq_left ht] using hz)
+-  · exact False.elim (hz (by simp only [beforeOne, ite_eq_right ht]))
++  · exact hg z.1 ht z.2 (by simpa only [beforeOne, if_pos ht] using hz)
++  · exact False.elim (hz (by simp only [beforeOne, if_neg ht]))
+ 
+ /-- Lattice periodization preserves unbounded speed when the original
+ support is contained strictly within the fundamental cube. -/
+--- a/NavierStokes/PeriodicPaperTheorem.lean
++++ b/NavierStokes/PeriodicPaperTheorem.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.PeriodicPaperSupport
+ import NavierStokes.PeriodicPaperScalingSupport
+ import NavierStokes.R3.ParabolicScaling
+@@ -122,10 +123,10 @@
+   }
+   · intro t ht
+     apply periodize_tsupport_on_fundamentalCube hsu hr
+-    simpa only [beforeOne, ht.2, ite_eq_left] using h.velocity_support t ht
++    simpa only [beforeOne, ht.2, if_pos] using h.velocity_support t ht
+   · intro t ht
+     apply periodize_tsupport_on_fundamentalCube hsp hr
+-    simpa only [beforeOne, ht.2, ite_eq_left] using h.pressure_support t ht
++    simpa only [beforeOne, ht.2, if_pos] using h.pressure_support t ht
+   · intro x
+     apply periodize_eq_zero_of_timeSlice
+     intro y
+--- a/NavierStokes/PeriodicSobolev.lean
++++ b/NavierStokes/PeriodicSobolev.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.PeriodicUniqueness
+ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+ import Mathlib.Analysis.Calculus.Deriv.Mul
+@@ -169,7 +170,7 @@
+   have hb := continuous_average hcd j
+   have hm := average_mono_on_curve hc (continuous_const.fun_mul (ha.fun_add hb)) i x
+     (fun s _ => line_energy_bound hf j (replaceCoord i x s)
+-      (by simpa only [replaceCoord_apply, ite_eq_right hji] using hx))
++      (by simpa only [replaceCoord_apply, if_neg hji] using hx))
+   rw [average_const_mul, average_add ha hb] at hm
+   exact hm
+ 
+@@ -186,7 +187,7 @@
+   have hm := average_mono_on_curve (continuous_average hc j)
+     (continuous_const.fun_mul (ha.fun_add hb)) i x
+     (fun s _ => averaged_line_energy_bound hf j k hkj (replaceCoord i x s)
+-      (by simpa only [replaceCoord_apply, ite_eq_right hki] using hx))
++      (by simpa only [replaceCoord_apply, if_neg hki] using hx))
+   rw [average_const_mul, average_add ha hb] at hm
+   exact hm
+ 
+--- a/NavierStokes/PhysicalCurlCovariance.lean
++++ b/NavierStokes/PhysicalCurlCovariance.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.PhysicalResidualBridge
+ import NavierStokes.LinearWaveBounds
+ import NavierStokes.SpatialCurl
+@@ -833,7 +834,7 @@
+     globalCartesianPotential a B x = cartesianPotential a j B x := by
+   have he : ∃ i : PolarCharts.Index,
+       PhysicalGraphBounds.radialProjection x ∈ PolarCharts.chartDomain a i := ⟨j, hj⟩
+-  rw [globalCartesianPotential, dite_eq_left he]
++  rw [globalCartesianPotential, dif_pos he]
+   exact cartesianPotential_overlap ha _ j B hB (Classical.choose_spec he) hj
+ 
+ theorem globalCartesianPotential_germ_local {a : ℝ} (ha : 0 < a)
+--- a/NavierStokes/PhysicalStageBounds.lean
++++ b/NavierStokes/PhysicalStageBounds.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.PhysicalMeanJetBounds
+ import NavierStokes.MixedDiagonalSchedule
+ import NavierStokes.TailGaugePotential
+@@ -387,7 +388,7 @@
+ theorem addBaseAtZero_pos (base : X → V) (increments : ℕ → X → V) {j : ℕ} (hj : 1 ≤ j) :
+     addBaseAtZero base increments j = increments j := by
+   funext x
+-  simp only [addBaseAtZero, ite_eq_right (by omega : j ≠ 0)]
++  simp only [addBaseAtZero, if_neg (by omega : j ≠ 0)]
+ 
+ end InitializedStages
+ 
+--- a/NavierStokes/PhysicalWaveSum.lean
++++ b/NavierStokes/PhysicalWaveSum.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.PhysicalGraphBounds
+ import NavierStokes.CommonCoverSolve
+ import NavierStokes.SquaredPartition
+@@ -565,7 +566,7 @@
+   obtain ⟨i, hi⟩ := PolarCharts.annulus_covered ha hx
+   have he : ∃ j : PolarCharts.Index, x ∈ PolarCharts.chartDomain a j :=
+     ⟨i, PolarCharts.sector_subset_chartDomain ha i hi⟩
+-  simp only [chooseChart, dite_eq_left he]
++  simp only [chooseChart, dif_pos he]
+   exact Classical.choose_spec he
+ 
+ noncomputable def polarCarrier (c : CarrierData) (k : ℝ) (j : ℤ) (ε : ℝ)
+--- a/NavierStokes/PositiveAxisExistence.lean
++++ b/NavierStokes/PositiveAxisExistence.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.VolterraRegularity
+ import NavierStokes.ParametricEvenDescent
+ import NavierStokes.PositiveAxisSystem
+@@ -141,7 +142,7 @@
+   classical
+   by_cases hc : Continuous (fun x : Icc (-R) R => matrixOperator (A x z))
+   · simp only [symmetricRawCoefficient, matrixPath, CompactSmoothFamily.family,
+-      dite_eq_left hc, ContinuousMap.coe_mk, matrixOperator_toMatrix]
++      dif_pos hc, ContinuousMap.coe_mk, matrixOperator_toMatrix]
+     exact hA _ z i j hij
+   · simp [symmetricRawCoefficient, matrixPath, CompactSmoothFamily.family, hc]
+ 
+--- a/NavierStokes/PositiveRepresentatives.lean
++++ b/NavierStokes/PositiveRepresentatives.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.PrimaryRepresentatives
+ import Mathlib.Analysis.Calculus.Deriv.MeanValue
+ 
+@@ -148,7 +149,7 @@
+ 
+ theorem stableInverse_spec {a : ℝ} {p : ℝ × ℝ} (hp : p ∈ stableTarget a) :
+     stableInverse a p ∈ stableSource a ∧ forwardMap a (stableInverse a p) = p := by
+-  simp only [stableInverse, dite_eq_left hp]
++  simp only [stableInverse, dif_pos hp]
+   exact Classical.choose_spec hp
+ 
+ theorem stableInverse_forwardMap {a : ℝ} (ha : 0 ≤ a) (ha1 : a ≤ 1)
+--- a/NavierStokes/PositiveTimeCopyFamily.lean
++++ b/NavierStokes/PositiveTimeCopyFamily.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.LocalPhysicalCopyBounds
+ 
+ /-!
+@@ -40,11 +41,11 @@
+ 
+ theorem gate_amplitude_eq (f : CopyFamily H K) (k : K) (I : WaveIndex H)
+     {x : LiftPoint} (hx : x ∈ liftPast) : (gate f).amplitude k I x = f.amplitude k I x := by
+-  simp only [gate, ite_eq_left hx]
++  simp only [gate, if_pos hx]
+ 
+ theorem gate_amplitude_zero (f : CopyFamily H K) (k : K) (I : WaveIndex H)
+     {x : LiftPoint} (hx : x ∉ liftPast) : (gate f).amplitude k I x = 0 := by
+-  simp only [gate, ite_eq_right hx]
++  simp only [gate, if_neg hx]
+ 
+ theorem gate_amplitude_ne_zero_iff (f : CopyFamily H K) (k : K) (I : WaveIndex H)
+     (x : LiftPoint) :
+@@ -108,7 +109,7 @@
+     (gate f).term a h r0 I k w = f.term a h r0 I k w := by
+   have hl := commonLift_mem_liftPast h I.1.val.1 (f.gap I.1) hw
+   simp only [CopyFamily.term, CopyFamily.copy, PhysicalWaveSum.WaveFamily.term,
+-    PhysicalWaveSum.globalWave, PhysicalWaveSum.commonWave, gate, ite_eq_left hl]
++    PhysicalWaveSum.globalWave, PhysicalWaveSum.commonWave, gate, if_pos hl]
+ 
+ theorem term_zero (I : WaveIndex H) (k : K) {w : SpaceTime} (hw : w ∉ preterminal) :
+     (gate f).term a h r0 I k w = 0 := by
+--- a/NavierStokes/PositiveTimeSignedData.lean
++++ b/NavierStokes/PositiveTimeSignedData.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActualSignedPhysicalData
+ import NavierStokes.PositiveTimeCopyFamily
+ import NavierStokes.PositiveTimeSignedLocalization
+@@ -139,7 +140,7 @@
+     by_cases hL : L ∈ f.active
+     · refine ⟨(G.angular ⟨L.val, L.property, hL⟩).mode, ?_⟩
+       simpa only [potentialCopies, PositiveTimeCopyFamily.gate,
+-        ActualSignedPhysicalData.potentialFamily, extendedCarrier, dite_eq_left hL] using
++        ActualSignedPhysicalData.potentialFamily, extendedCarrier, dif_pos hL] using
+         angular_integer sys f G ⟨L.val, L.property, hL⟩ k
+     · exact ⟨0, by simp [potentialCopies, PositiveTimeCopyFamily.gate,
+         ActualSignedPhysicalData.potentialFamily, extendedCarrier, hL,
+@@ -183,7 +184,7 @@
+     by_cases hL : L ∈ f.active
+     · refine ⟨(G.angular ⟨L.val, L.property, hL⟩).mode, ?_⟩
+       simpa only [pressureCopies, PositiveTimeCopyFamily.gate,
+-        ActualSignedPhysicalData.pressureFamily, extendedCarrier, dite_eq_left hL] using
++        ActualSignedPhysicalData.pressureFamily, extendedCarrier, dif_pos hL] using
+         angular_integer sys f G ⟨L.val, L.property, hL⟩ k
+     · exact ⟨0, by simp [pressureCopies, PositiveTimeCopyFamily.gate,
+         ActualSignedPhysicalData.pressureFamily, extendedCarrier, hL,
+--- a/NavierStokes/PreparedOutgoing.lean
++++ b/NavierStokes/PreparedOutgoing.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ScheduledProfileChoice
+ import NavierStokes.MatchingDebtBounds
+ import NavierStokes.OutgoingCone
+@@ -46,7 +47,7 @@
+   have hcap : ∀ K : ℝ, 0 < K → 0 < cap K := by
+     intro K hK
+     dsimp only [cap]
+-    rw [dite_eq_left hK]
++    rw [dif_pos hK]
+     exact (Classical.choose_spec (caps K hK)).1
+   obtain ⟨K, B, H, core, hK, hB, hH, hcP, hcm, hwait, hlam, _hsmall,
+       _h2H, hheight, hHsmall, hfamily⟩ :=
+@@ -61,7 +62,7 @@
+     exact hwait
+   have hFlam : F.data.core.lam < Classical.choose (caps K hK) := by
+     rw [hcore]
+-    simpa only [cap, dite_eq_left hK] using hlam
++    simpa only [cap, dif_pos hK] using hlam
+   have hFheight : F.data.h ≤ OutgoingCone.heightThreshold M F.data.core.lam := by
+     rw [hh, hcore]
+     exact hheight
+--- a/NavierStokes/PrimaryPulseBounds.lean
++++ b/NavierStokes/PrimaryPulseBounds.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.PhaseJetBounds
+ import NavierStokes.WeightedClasses
+ import NavierStokes.WeightedQuotients
+@@ -1418,7 +1419,7 @@
+   have hp' := hp.mono_weight (v := fun i z =>
+       GaussianTailFlat.referenceSlotEnvelope (lam i) (u i) (L i) z.2) (by
+     intro i z hz
+-    rw [GaussianTailFlat.referenceSlotEnvelope, ite_eq_left ⟨hz.2.1.le, hz.2.2.le⟩]
++    rw [GaussianTailFlat.referenceSlotEnvelope, if_pos ⟨hz.2.1.le, hz.2.2.le⟩]
+     rfl)
+   apply hp'.localize
+     (profile_linear_polynomial
+--- a/NavierStokes/PrimaryTargetBounds.lean
++++ b/NavierStokes/PrimaryTargetBounds.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.BasePhaseGeometry
+ import NavierStokes.AlignedProfileSpectralCone
+ import NavierStokes.PrimaryGeometryAssembly
+@@ -726,7 +727,7 @@
+       Real.log_div hr.ne' ha.ne', log_square_half hr, hblog]
+     ring
+   unfold FinalSlowBase.weight BaseResidual.activeZeta ActiveAnnulusWeight.radialWeight
+-  rw [ite_eq_left (by positivity : 0 < r^2/2)]
++  rw [if_pos (by positivity : 0 < r^2/2)]
+   unfold ActiveAnnulusWeight.weight
+   rw [hl, hh, edge_double, edge_double]
+   norm_num [stripWeight, WeightedRadialPrimitive.zeta]
+--- a/NavierStokes/PulseLag.lean
++++ b/NavierStokes/PulseLag.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.OutgoingPulseBounds
+ import NavierStokes.PulseAmplitude
+ import NavierStokes.CorrectedPulseAmplitude
+@@ -339,7 +340,7 @@
+     congr 1
+     dsimp [decay]
+     ring
+-  norm_num only [momentScale, ite_eq_left rfl]
++  norm_num only [momentScale, if_pos rfl]
+   simp only [ite_true]
+   calc
+     _ = (Real.exp c.pulseStart * pulseAmplitude c * shape eta) *
+--- a/NavierStokes/R3/DelayedExtension.lean
++++ b/NavierStokes/R3/DelayedExtension.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.R3.ProblemStatement
+ import Mathlib.Tactic.Linarith
+ 
+@@ -22,11 +23,11 @@
+ 
+ theorem zeroBefore_eq_of_nonneg {V : Type*} [Zero V] (g : SpaceTime → V)
+     {z : SpaceTime} (hz : 0 ≤ z.1) : zeroBefore g z = g z := by
+-  simp only [zeroBefore, ite_eq_left hz]
++  simp only [zeroBefore, if_pos hz]
+ 
+ theorem zeroBefore_eq_zero_of_neg {V : Type*} [Zero V] (g : SpaceTime → V)
+     {z : SpaceTime} (hz : z.1 < 0) : zeroBefore g z = 0 := by
+-  simp only [zeroBefore, ite_eq_right (not_le.mpr hz)]
++  simp only [zeroBefore, if_neg (not_le.mpr hz)]
+ 
+ theorem zeroBefore_eventuallyEq_of_pos {V : Type*} [Zero V] (g : SpaceTime → V)
+     {z : SpaceTime} (hz : 0 < z.1) : zeroBefore g =ᶠ[𝓝 z] g := by
+@@ -45,7 +46,7 @@
+   by_cases ht : 0 ≤ z.1
+   · rw [zeroBefore_eq_of_nonneg g ht]
+     exact hzero z.1 (by rwa [abs_of_nonneg ht]) z.2
+-  · simp only [zeroBefore, ite_eq_right ht]
++  · simp only [zeroBefore, if_neg ht]
+ 
+ theorem zeroBefore_eq_zero_of_nonpos {V : Type*} [Zero V] {g : SpaceTime → V}
+     (hzero : ∀ t : ℝ, |t| ≤ 3 / 8 → ∀ x : Space, g (t, x) = 0)
+--- a/NavierStokes/R3/ParabolicEnergy.lean
++++ b/NavierStokes/R3/ParabolicEnergy.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.R3.ParabolicDefinitions
+ 
+ /-!
+@@ -25,7 +26,7 @@
+     intro t ht
+     by_cases hc : 0 ≤ clock l t
+     · simpa only [SquareIntegrableAtTime, kineticEnergy, zeroBefore,
+-        ite_eq_left hc] using hu (clock l t) ⟨hc, clock_lt_one hp ht.2⟩
++        if_pos hc] using hu (clock l t) ⟨hc, clock_lt_one hp ht.2⟩
+     · constructor
+       · simp [SquareIntegrableAtTime, zeroBefore, hc]
+       · simpa [kineticEnergy, zeroBefore, hc] using hE
+--- a/NavierStokes/R3/ParabolicScaling.lean
++++ b/NavierStokes/R3/ParabolicScaling.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.R3.ParabolicCalculus
+ import NavierStokes.R3.ParabolicEnergy
+ import NavierStokes.R3.ParabolicSupport
+@@ -53,7 +54,7 @@
+     (hg : ∀ t ∈ Ico (0 : ℝ) 1, tsupport (fun x => g (t, x)) ⊆ K)
+     {t : ℝ} (ht : t < 1) : tsupport (fun x => zeroBefore g (t, x)) ⊆ K := by
+   by_cases ht0 : 0 ≤ t
+-  · simpa only [zeroBefore, ite_eq_left ht0] using hg t ⟨ht0, ht⟩
++  · simpa only [zeroBefore, if_pos ht0] using hg t ⟨ht0, ht⟩
+   · simp [zeroBefore, ht0]
+ 
+ theorem pull_zeroBefore_support {V : Type*} [Zero V] [SMulZeroClass ℝ V]
+--- a/NavierStokes/ReferencePath.lean
++++ b/NavierStokes/ReferencePath.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ProfileHistories
+ import NavierStokes.NaturalProfile
+ import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+@@ -472,10 +473,10 @@
+   continuation δ N.logU (N.logTime p.1, p.2)
+ 
+ theorem refF_eq_natural_initial (δ : ℝ) {p : Point} (hp : p.1 ≤ N.endpoint) :
+-    N.refF δ p = N.f p := ite_eq_left hp
++    N.refF δ p = N.f p := if_pos hp
+ 
+ theorem refU_eq_natural_initial (δ : ℝ) {p : Point} (hp : p.1 ≤ N.endpoint) :
+-    N.refU δ p = N.U p := ite_eq_left hp
++    N.refU δ p = N.U p := if_pos hp
+ 
+ theorem refF_pos (δ : ℝ) {p : Point} (hp : p ∈ N.radialDomain.carrier) (hX : 0 ≤ p.1) :
+     0 < N.refF δ p := by
+@@ -485,7 +486,7 @@
+     have hb := mul_le_mul_of_nonneg_left hx N.scale_pos.le
+     rw [N.scale_endpoint] at hb
+     linarith
+-  · rw [refF, ite_eq_right hx]
++  · rw [refF, if_neg hx]
+     exact Real.exp_pos _
+ 
+ theorem refF_eq_natural {δ : ℝ} (hδ : 0 < δ) (hδT : 2 * δ < rampLimit)
+@@ -496,7 +497,7 @@
+   · have hxpos : 0 < p.1 := N.endpoint_pos.trans (lt_of_not_ge hx)
+     have ht := (N.logTime_le_iff hxpos).2 hX
+     have htT : N.logTime p.1 < rampLimit := ht.trans_lt (by linarith)
+-    rw [refF, ite_eq_right hx, continuation_eq_natural rampLimit_pos hδ hδT
++    rw [refF, if_neg hx, continuation_eq_natural rampLimit_pos hδ hδT
+       parameterInterval_open N.logF_smooth (p := (N.logTime p.1, p.2)) hη ht]
+     change Real.exp (Real.log (N.f (N.fromLog (N.logTime p.1, p.2)))) = _
+     rw [Real.exp_log (N.fromLog_f_pos (p := (N.logTime p.1, p.2)) ⟨htT, hη⟩), N.fromLog_logTime hxpos]
+@@ -507,7 +508,7 @@
+   by_cases hx : p.1 ≤ N.endpoint
+   · exact N.refU_eq_natural_initial δ hx
+   · have hxpos : 0 < p.1 := N.endpoint_pos.trans (lt_of_not_ge hx)
+-    rw [refU, ite_eq_right hx, continuation_eq_natural rampLimit_pos hδ hδT
++    rw [refU, if_neg hx, continuation_eq_natural rampLimit_pos hδ hδT
+       parameterInterval_open N.logU_smooth (p := (N.logTime p.1, p.2)) hη ((N.logTime_le_iff hxpos).2 hX)]
+     change N.U (N.fromLog (N.logTime p.1, p.2)) = _
+     rw [N.fromLog_logTime hxpos]
+@@ -518,23 +519,23 @@
+   by_cases hx : p.1 ≤ N.endpoint
+   · have ht : N.logTime p.1 ≤ 0 := (N.logTime_le_iff hX).2 (by simpa only [Real.exp_zero, mul_one] using hx)
+     have htδ := ht.trans hδ.le
+-    rw [refF, ite_eq_left hx, continuation_eq_natural rampLimit_pos hδ hδT
++    rw [refF, if_pos hx, continuation_eq_natural rampLimit_pos hδ hδT
+       parameterInterval_open N.logF_smooth (p := (N.logTime p.1, p.2)) hη htδ]
+     have hpos := N.fromLog_f_pos (p := (N.logTime p.1, p.2)) ⟨ht.trans_lt rampLimit_pos, hη⟩
+     dsimp [logF]
+     rw [Real.exp_log hpos, N.fromLog_logTime hX]
+-  · exact ite_eq_right hx
++  · exact if_neg hx
+ 
+ theorem refU_eq_logtime {δ : ℝ} (hδ : 0 < δ) (hδT : 2 * δ < rampLimit)
+     {p : Point} (hη : p.2 ∈ parameterInterval) (hX : 0 < p.1) :
+     N.refU δ p = continuation δ N.logU (N.logTime p.1, p.2) := by
+   by_cases hx : p.1 ≤ N.endpoint
+   · have ht : N.logTime p.1 ≤ 0 := (N.logTime_le_iff hX).2 (by simpa only [Real.exp_zero, mul_one] using hx)
+-    rw [refU, ite_eq_left hx, continuation_eq_natural rampLimit_pos hδ hδT
++    rw [refU, if_pos hx, continuation_eq_natural rampLimit_pos hδ hδT
+       parameterInterval_open N.logU_smooth (p := (N.logTime p.1, p.2)) hη (ht.trans hδ.le)]
+     change N.U p = N.U (N.fromLog (N.logTime p.1, p.2))
+     rw [N.fromLog_logTime hX]
+-  · exact ite_eq_right hx
++  · exact if_neg hx
+ 
+ theorem logtime_smoothAt {p : Point} (hX : 0 < p.1) :
+     ContDiffAt ℝ ∞ (fun q : Point => (N.logTime q.1, q.2)) p :=
+--- a/NavierStokes/SimilarityCoordinates.lean
++++ b/NavierStokes/SimilarityCoordinates.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+ import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+ import Mathlib.Topology.Order.IntermediateValue
+@@ -129,7 +130,7 @@
+ theorem coordinateQ_spec {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
+     {p : ℝ × ℝ} (hp : 0 < p.1) :
+     0 < coordinateQ a p ∧ forwardScalar a p.2 (coordinateQ a p) = p.1 := by
+-  simp only [coordinateQ, dite_eq_left (show 0 < a ∧ a < 1 ∧ 0 < p.1 from ⟨ha, ha1, hp⟩)]
++  simp only [coordinateQ, dif_pos (show 0 < a ∧ a < 1 ∧ 0 < p.1 from ⟨ha, ha1, hp⟩)]
+   exact Classical.choose_spec (exists_positive_solution ha ha1 hp p.2)
+ 
+ theorem eq_coordinateQ {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
+--- a/NavierStokes/SlotGeometry.lean
++++ b/NavierStokes/SlotGeometry.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
+ import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
+ import Mathlib.Topology.Instances.Int
+@@ -256,10 +257,10 @@
+     apply mem_iInter.mpr
+     intro j
+     by_cases hh : 0 < n.val ∨ i ≠ j
+-    · rw [separationOffsets, ite_eq_left hh]
++    · rw [separationOffsets, if_pos hh]
+       simpa only [Set.mem_ofPred_eq, Prod.fst_zero, Prod.snd_zero, add_zero] using
+         centers_avoid_covering m D i j n.val (Nat.le_of_lt_succ n.isLt) hh
+-    · rw [separationOffsets, ite_eq_right hh]
++    · rw [separationOffsets, if_neg hh]
+       exact mem_univ _
+ 
+ private theorem exists_safe_offset_radius (m D : ℕ) :
+@@ -298,7 +299,7 @@
+       separationOffsets m D n' i j at hs
+     have hcx : center m D i + (x - center m D i) = x := by abel
+     have hcy : center m D j + (y - center m D j) = y := by abel
+-    simpa only [separationOffsets, n', hij, ite_eq_left, Set.mem_ofPred_eq, hcx, hcy] using hs
++    simpa only [separationOffsets, n', hij, if_pos, Set.mem_ofPred_eq, hcx, hcy] using hs
+   · intro n hn i x hx y hy hxy
+     let n' : Fin (D + 1) := ⟨n, Nat.lt_succ_of_le hn⟩
+     have he := hoffsets (x - center m D i, y - center m D i) hx hy
+--- a/NavierStokes/SlowRecursion.lean
++++ b/NavierStokes/SlowRecursion.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.PositiveAxisExistence
+ import NavierStokes.AxisSourceRegularity
+ import NavierStokes.BoundaryAxisJets
+@@ -528,7 +529,7 @@
+       (PositiveAxisSystem.precedingDiffusion h b (fun j => profile (F j)) n (X, eta) : ℂ) := by
+   by_cases hn : n = 0
+   · simp [priorDiffusion, PositiveAxisSystem.precedingDiffusion, hn]
+-  · simp only [priorDiffusion, PositiveAxisSystem.precedingDiffusion, ite_eq_right hn]
++  · simp only [priorDiffusion, PositiveAxisSystem.precedingDiffusion, if_neg hn]
+     exact axialOperator_twice_value c _ _ _ hX heta
+ 
+ noncomputable def shiftedBetaDiffusion {R : ℝ} {U : Set ℂ} {h : ℝ} (c : Domain R U h)
+@@ -926,7 +927,7 @@
+     (previous : (j : ℕ) → j < n → Coefficient (radius core buffer j) U)
+     {j : ℕ} (hj : j < n) (i : Fin 5) (p : ℝ × ℂ) :
+     lowerHistory hbuffer n previous j i p = previous j hj i p := by
+-  simp only [lowerHistory, dite_eq_left hj, restrict_apply]
++  simp only [lowerHistory, dif_pos hj, restrict_apply]
+ 
+ noncomputable def recursionStep {core buffer : ℝ} {U : Set ℂ} {h : ℝ}
+     (c : Domain (radius core buffer 0) U h) (hcore : 0 < core) (hbuffer : 0 < buffer)
+--- a/NavierStokes/SlowStressSupport.lean
++++ b/NavierStokes/SlowStressSupport.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.PositiveOrderMoments
+ import NavierStokes.SlowExpansionResidual
+ import NavierStokes.WeightedRadialPrimitive
+@@ -727,7 +728,7 @@
+   if 0 < w.1 then -ProfileHistories.primitive F w / w.1 ^ m else 0
+ 
+ theorem stress_of_pos (m : ℕ) (F : Field) {w : ℝ × ℝ} (hw : 0 < w.1) :
+-    stress m F w = -ProfileHistories.primitive F w / w.1 ^ m := ite_eq_left hw
++    stress m F w = -ProfileHistories.primitive F w / w.1 ^ m := if_pos hw
+ 
+ theorem stress_inner (m : ℕ) {F : Field} {S : Set ℝ} {a : ℝ}
+     (hinner : ∀ eta ∈ S, ∀ R ∈ Icc 0 a, F (R, eta) = 0)
+@@ -1100,7 +1101,7 @@
+ 
+ theorem logFlatWeight_pos {l r : ℝ} (hl : 0 < l) (cL cR : ℝ)
+     {R : ℝ} (hR : R ∈ Ioo l r) : 0 < logFlatWeight l r cL cR R := by
+-  rw [logFlatWeight, ite_eq_left hR]
++  rw [logFlatWeight, if_pos hR]
+   apply mul_pos
+   · exact FlatCutoff.edge_pos cL (Real.log_pos ((one_lt_div hl).mpr hR.1))
+   · exact FlatCutoff.edge_pos cR (Real.log_pos ((one_lt_div (hl.trans hR.1)).mpr hR.2))
+@@ -1122,7 +1123,7 @@
+       ((FlatCutoff.edge_contDiff hcR).contDiffAt.comp R hright)
+   apply hs.congr_of_eventuallyEq
+   filter_upwards [isOpen_Ioo.mem_nhds hR] with x hx
+-  exact ite_eq_left hx
++  exact if_pos hx
+ 
+ /-- In particular the prescribed logarithmic Gaussian weight controls every
+ jet, with inverse-edge loss zero, for a field supported strictly inside both
+--- a/NavierStokes/SmoothLoop.lean
++++ b/NavierStokes/SmoothLoop.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.LoopMoments
+ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+@@ -328,20 +329,20 @@
+ theorem extendedExpTilt_contDiff (m d μ p : ℝ) :
+     ContDiff ℝ (∞ : WithTop ℕ∞) (extendedExpTilt m d μ p) := by
+   by_cases hp : p = 0
+-  · simpa only [extendedExpTilt, ite_eq_left hp] using cosineTilt_contDiff m (d * μ)
+-  · simpa only [extendedExpTilt, ite_eq_right hp] using expTilt_contDiff m d μ p
++  · simpa only [extendedExpTilt, if_pos hp] using cosineTilt_contDiff m (d * μ)
++  · simpa only [extendedExpTilt, if_neg hp] using expTilt_contDiff m d μ p
+ 
+ theorem extendedExpTilt_periodic (m d μ p : ℝ) :
+     Function.Periodic (extendedExpTilt m d μ p) (2 * Real.pi) := by
+   by_cases hp : p = 0
+-  · simpa only [extendedExpTilt, ite_eq_left hp] using cosineTilt_periodic m (d * μ)
+-  · simpa only [extendedExpTilt, ite_eq_right hp] using expTilt_periodic m d μ p
++  · simpa only [extendedExpTilt, if_pos hp] using cosineTilt_periodic m (d * μ)
++  · simpa only [extendedExpTilt, if_neg hp] using expTilt_periodic m d μ p
+ 
+ theorem extendedExpTilt_mean (m d μ p : ℝ) :
+     angularMean (extendedExpTilt m d μ p) = m := by
+   by_cases hp : p = 0
+-  · simpa only [extendedExpTilt, ite_eq_left hp] using cosineTilt_mean m (d * μ)
+-  · simpa only [extendedExpTilt, ite_eq_right hp] using expTilt_mean m d μ p
++  · simpa only [extendedExpTilt, if_pos hp] using cosineTilt_mean m (d * μ)
++  · simpa only [extendedExpTilt, if_neg hp] using expTilt_mean m d μ p
+ 
+ theorem extendedExpTilt_variance_zero (m d μ : ℝ) :
+     angularMean (fun θ => (extendedExpTilt m d μ 0 θ - m) ^ 2) = d ^ 2 * μ ^ 2 / 2 := by
+@@ -354,7 +355,7 @@
+   by_cases hp : p₂ = 0
+   · simp only [hp, zero_mul, add_zero] at hmargin ⊢
+     linarith
+-  · simp only [extendedExpTilt, ite_eq_right hp]
++  · simp only [extendedExpTilt, if_neg hp]
+     exact lt_of_le_of_lt hmargin (expTilt_projection_lower p₁ p₂ m d μ hp hd θ)
+ 
+ /-- A positive normalized density on a circle, given as a smooth periodic
+--- a/NavierStokes/SmoothPathFamily.lean
++++ b/NavierStokes/SmoothPathFamily.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ParametricODE
+ import Mathlib.Analysis.Calculus.MeanValue
+ import Mathlib.Analysis.Calculus.ContDiff.Operations
+@@ -34,7 +35,7 @@
+ theorem pathFamily_apply (F : P × ℝ → E) (p : P)
+     (hp : Continuous (fun t : Icc a b => F (p, t))) (t : Icc a b) :
+     pathFamily (a := a) (b := b) F p t = F (p, t) := by
+-  simp only [pathFamily, dite_eq_left hp, ContinuousMap.coe_mk]
++  simp only [pathFamily, dif_pos hp, ContinuousMap.coe_mk]
+ 
+ omit [NormedSpace ℝ P] [NormedSpace ℝ E] in
+ theorem slice_continuous {U : Set P} {F : P × ℝ → E}
+--- a/NavierStokes/SpacetimeEndpoint.lean
++++ b/NavierStokes/SpacetimeEndpoint.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import Mathlib.Analysis.Calculus.FDeriv.Extend
+ import Mathlib.Analysis.Calculus.TangentCone.Prod
+ import Mathlib.Topology.UniformSpace.UniformApproximation
+@@ -43,7 +44,7 @@
+ 
+ theorem extendTrace_of_lt {V : Type*} {T : ℝ} {f : SpaceTime → V} {L : Space → V}
+     {z : SpaceTime} (hz : z.1 < T) : extendTrace T f L z = f z := by
+-  simp only [extendTrace, ite_eq_left hz]
++  simp only [extendTrace, if_pos hz]
+ 
+ @[simp] theorem extendTrace_at {V : Type*} (T : ℝ) (f : SpaceTime → V)
+     (L : Space → V) (x : Space) : extendTrace T f L (T, x) = L x := by
+@@ -119,9 +120,9 @@
+     (t : ℝ) (x : Space) :
+     extendTrace T f L (t, x + v) = extendTrace T f L (t, x) := by
+   by_cases ht : t < T
+-  · simp only [extendTrace, ite_eq_left ht]
++  · simp only [extendTrace, if_pos ht]
+     exact hperiod t ht x
+-  · simp only [extendTrace, ite_eq_right ht]
++  · simp only [extendTrace, if_neg ht]
+     exact trace_periodic v hlim hperiod x
+ 
+ variable [NormedSpace ℝ V]
+@@ -238,8 +239,8 @@
+   constructor
+   · intro z hz
+     by_cases hzt : z.1 < T
+-    · simpa only [extendJets, extendTrace, ite_eq_left hzt] using hzero z hzt
+-    · simp only [extendJets, extendTrace, ite_eq_right hzt]
++    · simpa only [extendJets, extendTrace, if_pos hzt] using hzero z hzt
++    · simp only [extendJets, extendTrace, if_neg hzt]
+   · intro n hn z hz
+     exact extendedJets_hasFDerivWithinAt hderiv hlim n z hz
+   · intro n hn z hz
+--- a/NavierStokes/SpacetimeGluing.lean
++++ b/NavierStokes/SpacetimeGluing.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+ import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+@@ -69,7 +70,7 @@
+   simp only [fderivWithin_const_apply, ContinuousLinearMap.comp_zero, zero_add,
+     ContinuousLinearMap.flip_apply]
+   exact ((hf z hz).isSymmSndFDerivWithinAt
+-    (by simp [minSmoothness_of_isRCLikeNormedField])
++    (by simp [minSmoothness_of_isRCLikeNormedField] <;> exact WithTop.coe_le_coe.2 le_top)
+     hs (hregular hz) hz).eq w v
+ 
+ /-- Any fixed directional derivative commutes with every normal iterate. -/
+@@ -195,7 +196,7 @@
+ theorem glue_eqOn_past {W : Type*} (T : ℝ) (f g : SpaceTime → W) :
+     EqOn (glue T f g) f (past T) := by
+   intro z hz
+-  exact ite_eq_left hz.1
++  exact if_pos hz.1
+ 
+ theorem glue_eqOn_future {W : Type*} {T : ℝ} {f g : SpaceTime → W}
+     (hvalue : ∀ x : Space, f (T, x) = g (T, x)) :
+@@ -204,8 +205,8 @@
+   by_cases h : t ≤ T
+   · have heq : t = T := le_antisymm h ht.1
+     subst t
+-    exact (ite_eq_left le_rfl).trans (hvalue x)
+-  · exact ite_eq_right h
++    exact (if_pos le_rfl).trans (hvalue x)
++  · exact if_neg h
+ 
+ /-- Actual full Frechet derivatives glue when their boundary values match. -/
+ theorem hasFDerivAt_glue {T : ℝ} {f g : SpaceTime → V}
+@@ -225,7 +226,7 @@
+   rcases lt_trichotomy t T with hlt | heq | hgt
+   · have hmem : past T ∈ 𝓝 (t, x) :=
+       prod_mem_nhds (Iic_mem_nhds hlt) Filter.univ_mem
+-    simpa only [glue, ite_eq_left hlt.le] using
++    simpa only [glue, if_pos hlt.le] using
+       (hL (t, x) ⟨hlt.le, mem_univ x⟩).hasFDerivAt hmem
+   · subst t
+     have hright : HasFDerivWithinAt (glue T f g) (df (T, x))
+@@ -233,10 +234,10 @@
+       rw [hderiv x]
+       exact hR (T, x) ⟨mem_Ici.mpr (le_refl T), mem_univ x⟩
+     have h := (hL (T, x) ⟨mem_Iic.mpr (le_refl T), mem_univ x⟩).union hright
+-    simpa only [past_union_future, hasFDerivWithinAt_univ, glue, ite_eq_left le_rfl] using h
++    simpa only [past_union_future, hasFDerivWithinAt_univ, glue, if_pos le_rfl] using h
+   · have hmem : future T ∈ 𝓝 (t, x) :=
+       prod_mem_nhds (Ici_mem_nhds hgt) Filter.univ_mem
+-    simpa only [glue, ite_eq_right (not_le_of_gt hgt)] using
++    simpa only [glue, if_neg (not_le_of_gt hgt)] using
+       (hR (t, x) ⟨hgt.le, mem_univ x⟩).hasFDerivAt hmem
+ 
+ /-- First-order joint gluing needs only value and first normal-derivative
+@@ -360,7 +361,7 @@
+     (hf : ContDiffOn ℝ ∞ f (past T)) {t : ℝ} (ht : T + 1 ≤ t) (x : Space) :
+     smoothExtension T f hf (t, x) = 0 := by
+   have hnot : ¬t ≤ T := by linarith
+-  simp only [smoothExtension, glue, ite_eq_right hnot]
++  simp only [smoothExtension, glue, if_neg hnot]
+   exact SpatialBorelExtension.rightExtension_zero_from (normalTrace T f)
+     (normalTrace_contDiff hf) T ht x
+ 
+@@ -378,9 +379,9 @@
+     (hperiod : ∀ t ≤ T, ∀ x : Space, f (t, x + p) = f (t, x)) (t : ℝ) (x : Space) :
+     smoothExtension T f hf (t, x + p) = smoothExtension T f hf (t, x) := by
+   by_cases ht : t ≤ T
+-  · simp only [smoothExtension, glue, ite_eq_left ht]
++  · simp only [smoothExtension, glue, if_pos ht]
+     exact hperiod t ht x
+-  · simp only [smoothExtension, glue, ite_eq_right ht]
++  · simp only [smoothExtension, glue, if_neg ht]
+     exact SpatialBorelExtension.rightExtension_add_period (normalTrace T f)
+       (normalTrace_contDiff hf) T p (normalTrace_add_period hf p hperiod) t x
+ 
+--- a/NavierStokes/SpatialBorelExtension.lean
++++ b/NavierStokes/SpatialBorelExtension.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.BorelExtension
+ import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+ import Mathlib.Algebra.Order.Algebra
+@@ -258,7 +259,7 @@
+   have hm : m < j := lt_of_le_of_lt (le_max_left _ _) hj
+   have hk : k < j := lt_of_le_of_lt (le_max_right _ _) hj
+   have hmk : m < j ∧ k < j := ⟨hm, hk⟩
+-  simp only [majorant, ite_eq_left hmk]
++  simp only [majorant, if_pos hmk]
+ 
+ theorem localized_derivative_bound (m k j : ℕ) (z : ℝ × X) :
+     ‖iteratedFDeriv ℝ k (localizedTerm m (scale a ha j) j (a j)) z‖ ≤ majorant a ha m k j := by
+--- a/NavierStokes/SquaredPartition.lean
++++ b/NavierStokes/SquaredPartition.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ChartScales
+ import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+@@ -395,9 +396,9 @@
+   ext q
+   by_cases hq : 0 < q
+   · change (if 0 < q then lineMask 0 (logCoordinate q) else 0) ≠ 0 ↔ _
+-    rw [ite_eq_left hq, ← mem_support, lineMask_support]
++    rw [if_pos hq, ← mem_support, lineMask_support]
+     simpa using logCoordinate_window hq
+-  · simp only [mem_support, dyadicProfile, ite_eq_right hq, ne_eq, not_true_eq_false, mem_Ioo,
++  · simp only [mem_support, dyadicProfile, if_neg hq, ne_eq, not_true_eq_false, mem_Ioo,
+       false_iff, not_and]
+     intro hl
+     exact (hq (by linarith : 0 < q)).elim
+@@ -414,7 +415,7 @@
+   by_cases hq : 0 < q
+   · have heq : dyadicProfile =ᶠ[𝓝 q] fun y => lineMask 0 (logCoordinate y) := by
+       filter_upwards [Ioi_mem_nhds hq] with y hy
+-      exact ite_eq_left hy
++      exact if_pos hy
+     exact ((lineMask_smooth 0).contDiffAt.comp q
+       (((Real.contDiffAt_log.mpr hq.ne').neg).div_const (Real.log 2))).congr_of_eventuallyEq heq
+   · have heq : dyadicProfile =ᶠ[𝓝 q] fun _ => 0 := by
+@@ -453,7 +454,7 @@
+     rw [Real.log_div hq.ne' (integerQ_pos n).ne', log_integerQ]
+     field_simp [ne_of_gt (Real.log_pos (by norm_num : (1 : ℝ) < 2))] ; ring
+   unfold dyadicMask dyadicProfile
+-  rw [ite_eq_left (div_pos hq (integerQ_pos n)), hcoord, ← lineMask_eq_translate]
++  rw [if_pos (div_pos hq (integerQ_pos n)), hcoord, ← lineMask_eq_translate]
+ 
+ theorem dyadicMask_support (n : ℤ) :
+     support (dyadicMask n) = Ioo (integerQ n / 2) (2 * integerQ n) := by
+--- a/NavierStokes/StressActivation.lean
++++ b/NavierStokes/StressActivation.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ProfileHistories
+ import NavierStokes.OutgoingSchedule
+ import NavierStokes.ParametricFlatFactor
+@@ -934,10 +935,10 @@
+     controlled T κ (refAxial N δ) (N.logTime p.1, p.2)
+ 
+ theorem f_eq_reference (T κ δ : ℝ) {p : Point} (hp : p.1 ≤ N.endpoint) :
+-    f N T κ δ p = N.refF δ p := ite_eq_left hp
++    f N T κ δ p = N.refF δ p := if_pos hp
+ 
+ theorem U_eq_reference (T κ δ : ℝ) {p : Point} (hp : p.1 ≤ N.endpoint) :
+-    U N T κ δ p = N.refU δ p := ite_eq_left hp
++    U N T κ δ p = N.refU δ p := if_pos hp
+ 
+ theorem f_eq_logtime {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ)
+     (hδT : 2 * δ < rampLimit) (κ : ℝ) {p : Point}
+@@ -949,7 +950,7 @@
+     rw [f_eq_reference N T κ δ hp, activatedAngular,
+       controlled_eq_reference_before hT κ parameterInterval_open (refLog_smooth N hδ hδT) ht hη]
+     exact N.refF_eq_logtime hδ hδT hη hX
+-  · exact ite_eq_right hp
++  · exact if_neg hp
+ 
+ theorem U_eq_logtime {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ)
+     (hδT : 2 * δ < rampLimit) (κ : ℝ) {p : Point}
+@@ -961,7 +962,7 @@
+     rw [U_eq_reference N T κ δ hp,
+       controlled_eq_reference_before hT κ parameterInterval_open (refAxial_smooth N hδ hδT) ht hη]
+     exact N.refU_eq_logtime hδ hδT hη hX
+-  · exact ite_eq_right hp
++  · exact if_neg hp
+ 
+ theorem f_smooth {T δ : ℝ} (hT : 0 < T) (hδ : 0 < δ)
+     (hδT : 2 * δ < rampLimit) (κ : ℝ) :
+@@ -1012,7 +1013,7 @@
+   by_cases hx : p.1 ≤ N.endpoint
+   · rw [f_eq_reference N T κ δ hx]
+     exact N.refF_pos δ hp hX
+-  · rw [f, ite_eq_right hx]
++  · rw [f, if_neg hx]
+     exact activatedAngular_pos T κ _ _
+ 
+ /-- These are the actual radial pressure and lag inputs, recomputed from ACT. -/
+--- a/NavierStokes/TangentODE.lean
++++ b/NavierStokes/TangentODE.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.TangentProjection
+ import Mathlib.Analysis.ODE.PicardLindelof
+ import Mathlib.Analysis.ODE.Gronwall
+@@ -166,7 +167,7 @@
+   have hC0 : 0 ≤ C := (norm_nonneg (A a)).trans (hC a ⟨le_rfl, hab⟩)
+   refine ⟨⟨C, hC0⟩, fun t ht => LipschitzWith.of_dist_le_mul fun x y => ?_⟩
+   rw [dist_add_right]
+-  exact ((A t).lipschitzWith.dist_le_mul x y).trans
++  exact ((A t).lipschitz.dist_le_mul x y).trans
+     (mul_le_mul_of_nonneg_right (hC t ht) dist_nonneg)
+ 
+ /-- Actual existence for a continuous-coefficient inhomogeneous linear ODE
+--- a/NavierStokes/TransitionRamp.lean
++++ b/NavierStokes/TransitionRamp.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ActivationStocks
+ import NavierStokes.ReferenceJetBounds
+ import Mathlib.Analysis.Calculus.ContDiff.Bounds
+@@ -636,7 +637,7 @@
+   apply damped_integral_bound
+     (jet_slice_continuous hJ (angularSlope_smooth T κ b w₁ w₂ hJ hs) n hη) hT hκ hy hM
+   intro t ht
+-  rw [parameterJet_angularSlope hJ hs T κ b w₁ w₂ n hη, ite_eq_right hn, sub_zero]
++  rw [parameterJet_angularSlope hJ hs T κ b w₁ w₂ n hη, if_neg hn, sub_zero]
+   apply controlled_product_bound _ (damping_mem T hκ t).1 hM (hb t ht)
+   have hstep := step_mem (b + w₁) w₂ t
+   constructor <;> linarith [hstep.1, hstep.2]
+@@ -706,10 +707,10 @@
+   if p.1 ≤ R.radius0 then R.profiles.U p else R.axialVelocity T κ w₁ (R.logPoint p)
+ 
+ theorem physicalF_before (T κ w₁ w₂ : ℝ) {p : Point} (hp : p.1 ≤ R.radius0) :
+-    R.physicalF T κ w₁ w₂ p = R.profiles.f p := ite_eq_left hp
++    R.physicalF T κ w₁ w₂ p = R.profiles.f p := if_pos hp
+ 
+ theorem physicalU_before (T κ w₁ : ℝ) {p : Point} (hp : p.1 ≤ R.radius0) :
+-    R.physicalU T κ w₁ p = R.profiles.U p := ite_eq_left hp
++    R.physicalU T κ w₁ p = R.profiles.U p := if_pos hp
+ 
+ noncomputable def endpointU (T κ w₁ : ℝ) (η : ℝ) : ℝ :=
+   R.axialVelocity T κ w₁ (R.finalTime, η)
+@@ -974,7 +975,7 @@
+     rw [controlled_eq_reference_before hT κ parameterInterval_open
+       (StressActivation.FromReference.refLog_smooth N hδ hδT) ht hη]
+     exact N.refF_eq_logtime hδ hδT hη hX
+-  · exact ite_eq_right hx
++  · exact if_neg hx
+ 
+ theorem physicalU_eq_log {T κ w₁ w₂ : ℝ} (hT : 0 < T)
+     (hb : δ ≤ (ofNatural F hΛ hsmall hδ hδT hP0).bigTime)
+@@ -994,7 +995,7 @@
+     rw [controlled_eq_reference_before hT κ parameterInterval_open
+       (StressActivation.FromReference.refAxial_smooth N hδ hδT) ht hη]
+     exact N.refU_eq_logtime hδ hδT hη hX
+-  · exact ite_eq_right hx
++  · exact if_neg hx
+ 
+ theorem physicalF_smooth {T κ w₁ w₂ : ℝ} (hT : 0 < T)
+     (hb : δ ≤ (ofNatural F hΛ hsmall hδ hδT hP0).bigTime)
+@@ -1054,7 +1055,7 @@
+   · rw [R.physicalF_before T κ w₁ w₂ hx]
+     exact (Input.ofNatural hΛ F).refF_pos δ hp hX
+   · change 0 < (if p.1 ≤ R.radius0 then _ else _)
+-    rw [ite_eq_right hx]
++    rw [if_neg hx]
+     exact Real.exp_pos _
+ 
+ /-- The pressure and all moments are recomputed from these exact physical
+@@ -1215,7 +1216,7 @@
+     (hw₁ : 0 < w₁) (hstart : R.bigTime + w₁ ≤ R.finalTime)
+     (hR : R.radius0 < 110) (hX : 110 ≤ X) (hη : η ∈ J) :
+     R.physicalU T κ w₁ (X, η) = R.endpointU T κ w₁ η := by
+-  rw [physicalU, ite_eq_right (not_le.mpr (hR.trans_le hX))]
++  rw [physicalU, if_neg (not_le.mpr (hR.trans_le hX))]
+   exact axialField_hold hw₁ hJ R.initialU (R.axialStock_smooth hJ)
+     hstart (R.finalTime_le_logTime hX) hη
+ 
+@@ -1224,7 +1225,7 @@
+     (hR : R.radius0 < 110) (hX : 110 ≤ X) (hη : η ∈ J) :
+     R.physicalF T κ w₁ w₂ (X, η) =
+       Real.exp (R.logAmplitude T κ w₁ w₂ (R.finalTime, η) - (2 / 5 : ℝ) * Real.log (X / 110)) := by
+-  rw [physicalF, ite_eq_right (not_le.mpr (hR.trans_le hX))]
++  rw [physicalF, if_neg (not_le.mpr (hR.trans_le hX))]
+   have hh := logField_hold (T := T) (κ := κ) hw₂ hJ R.initialLog (R.angularStock_smooth hJ)
+     hstart (R.finalTime_le_logTime hX) hη
+   change Real.exp (logField T κ R.bigTime w₁ w₂ R.initialLog R.angularStock (R.logTime X, η)) = _
+@@ -1988,7 +1989,7 @@
+       fun ξ => C⁻¹ * Real.exp (R.normalizedLog T κ w₁ w₂ C y ξ) := by
+     funext ξ
+     unfold physicalF
+-    rw [ite_eq_right (not_le.mpr hX)]
++    rw [if_neg (not_le.mpr hX)]
+     unfold normalizedLog
+     rw [Real.exp_add, Real.exp_log hC]
+     rw [← mul_assoc, inv_mul_cancel₀ hC.ne', one_mul]
+@@ -2012,7 +2013,7 @@
+   have he : (fun ξ => R.physicalU T κ w₁ (X, ξ)) =
+       fun ξ => R.axialVelocity T κ w₁ (R.logTime X, ξ) := by
+     funext ξ
+-    exact ite_eq_right (not_le.mpr hX)
++    exact if_neg (not_le.mpr hX)
+   rw [he]
+   exact R.axialVelocity_jets_of_control hJ hKJ hb hw₁ hw₂ hc hi (R.logTime X) hy η hη n hn
+ 
+--- a/NavierStokes/TrueConeLoop.lean
++++ b/NavierStokes/TrueConeLoop.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.LoopVariance
+ import NavierStokes.UniformCone
+ import NavierStokes.ParametricRephase
+@@ -576,7 +577,7 @@
+ theorem familyDensity_eq (a m p : E → ℝ) (d δ : ℝ) (hd : d ≠ 0) (hδ : 0 < δ)
+     (x : E) (hx : 0 < a x) :
+     familyDensity a m p d δ hd hδ x = seedDensity (a x) (m x) d (p x) δ hx hd hδ := by
+-  simp only [familyDensity, dite_eq_left hx]
++  simp only [familyDensity, dif_pos hx]
+ 
+ omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+ theorem familyDensity_rate_eq (a m p : E → ℝ) (d δ : ℝ) (hd : d ≠ 0) (hδ : 0 < δ)
+--- a/NavierStokes/UniformAngularReset.lean
++++ b/NavierStokes/UniformAngularReset.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.AngularMomentReset
+ import NavierStokes.OutgoingTail
+ import NavierStokes.ParametricFlatFactor
+@@ -305,7 +306,7 @@
+       (‖g d‖ ≤ r ∧ quadraticMap B A (g d) = d) ∧
+       ∀ c, (‖c‖ ≤ r ∧ quadraticMap B A c = d) → c = g d := by
+     intro d hd
+-    simpa only [g, dite_eq_left hd] using hf ⟨d, hd⟩
++    simpa only [g, dif_pos hd] using hf ⟨d, hd⟩
+   have hbound : ∀ d ∈ Metric.ball (0 : E) ε, ‖g d‖ ≤ 2 * β * ‖d‖ := by
+     intro d hd
+     have hz : quadraticMap B A 0 = 0 := by simp [quadraticMap]
+--- a/NavierStokes/UniformBlockBounds.lean
++++ b/NavierStokes/UniformBlockBounds.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.ParticularWaveAssembly
+ import NavierStokes.StateReindex
+ import NavierStokes.UniformPrimaryWeights
+@@ -95,10 +96,10 @@
+     hp.map (Complex.conjCLE : ℂ →L[ℝ] ℂ)
+   have hz := UniformClass.zero (s := s) (α := α) (E := ℂ) ha.weight_nonneg
+   by_cases hm : m = j <;> by_cases hm' : -m = j
+-  · simpa only [ParticularWaveAssembly.pair_apply, ite_eq_left hm, ite_eq_left hm'] using hp.add hn
+-  · simpa only [ParticularWaveAssembly.pair_apply, ite_eq_left hm, ite_eq_right hm', map_zero, add_zero] using hp
+-  · simpa only [ParticularWaveAssembly.pair_apply, ite_eq_right hm, ite_eq_left hm', zero_add] using hn
+-  · simpa only [ParticularWaveAssembly.pair_apply, ite_eq_right hm, ite_eq_right hm', map_zero, add_zero] using hz
++  · simpa only [ParticularWaveAssembly.pair_apply, if_pos hm, if_pos hm'] using hp.add hn
++  · simpa only [ParticularWaveAssembly.pair_apply, if_pos hm, if_neg hm', map_zero, add_zero] using hp
++  · simpa only [ParticularWaveAssembly.pair_apply, if_neg hm, if_pos hm', zero_add] using hn
++  · simpa only [ParticularWaveAssembly.pair_apply, if_neg hm, if_neg hm', map_zero, add_zero] using hz
+ 
+ omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
+ theorem pair_sub_apply (j m : ℤ) (a b : D → ℂ) (x : D) :
+--- a/NavierStokes/ValidBandGluing.lean
++++ b/NavierStokes/ValidBandGluing.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.SpatialCurl
+ 
+ /-!
+@@ -34,14 +35,14 @@
+ theorem representative_zero [Zero E] {U : ι → Set D} {f : ι → D → E}
+     {x : D} (hx : x ∉ domain U) : representative U f x = 0 := by
+   have hn : ¬ ∃ i, x ∈ U i := fun h => hx (mem_domain_iff.mpr h)
+-  simp only [representative, dite_eq_right hn]
++  simp only [representative, dif_neg hn]
+ 
+ theorem representative_eq_of_mem [Zero E] {U : ι → Set D} {f : ι → D → E}
+     (hf : Compatible U f) {i : ι} {x : D} (hx : x ∈ U i) :
+     representative U f x = f i x := by
+   classical
+   have h : ∃ j, x ∈ U j := ⟨i, hx⟩
+-  simp only [representative, dite_eq_left h]
++  simp only [representative, dif_pos h]
+   exact hf (Classical.choose h) i ⟨Classical.choose_spec h, hx⟩
+ 
+ theorem representative_eqOn [Zero E] {U : ι → Set D} {f : ι → D → E}
+--- a/NavierStokes/WaveEdgeExtension.lean
++++ b/NavierStokes/WaveEdgeExtension.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.PrimaryCopyBounds
+ import NavierStokes.PhysicalClassBounds
+ import NavierStokes.FlatZeroExtension
+@@ -32,11 +33,11 @@
+ 
+ omit [NormedAddCommGroup D] [NormedSpace ℝ D] [NormedSpace ℝ E] in
+ theorem extension_inside (ρ : D → ℝ) (a b : ℝ) (f : D → E) {x : D}
+-    (hx : x ∈ window ρ a b) : extension ρ a b f x = f x := by classical exact ite_eq_left hx
++    (hx : x ∈ window ρ a b) : extension ρ a b f x = f x := by classical exact if_pos hx
+ 
+ omit [NormedAddCommGroup D] [NormedSpace ℝ D] [NormedSpace ℝ E] in
+ theorem extension_outside (ρ : D → ℝ) (a b : ℝ) (f : D → E) {x : D}
+-    (hx : x ∉ window ρ a b) : extension ρ a b f x = 0 := by classical exact ite_eq_right hx
++    (hx : x ∉ window ρ a b) : extension ρ a b f x = 0 := by classical exact if_neg hx
+ 
+ omit [NormedSpace ℝ D] in
+ theorem windowDomain_open {Ω : Set D} (hΩ : IsOpen Ω) {ρ : D → ℝ}
+@@ -196,9 +197,9 @@
+   constructor
+   · intro x hx
+     by_cases hi : x ∈ window ρ a b
+-    · simp only [extendedJets, extension, ite_eq_left hi]
++    · simp only [extendedJets, extension, if_pos hi]
+       rfl
+-    · simp only [extendedJets, extension, ite_eq_right hi]
++    · simp only [extendedJets, extension, if_neg hi]
+       rfl
+   · intro n _ x hx
+     exact (extendedJets_hasFDerivAt hΩ hρ ha hab hcL hcR hf hB n hx).hasFDerivWithinAt
+--- a/NavierStokes/WaveEnvelopeTransport.lean
++++ b/NavierStokes/WaveEnvelopeTransport.lean
+@@ -1,3 +1,4 @@
++-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
+ import NavierStokes.GaussianTailFlat
+ import NavierStokes.CommonCoverClass
+ 
+@@ -70,7 +71,7 @@
+   classical
+   unfold copyEnvelope
+   rw [tsum_eq_single k]
+-  · simp only [ite_eq_left hk]
++  · simp only [if_pos hk]
+   · intro l hl
+     split_ifs with hmem
+     · exact (hl (copy_unique hsep hmem hk)).elim
