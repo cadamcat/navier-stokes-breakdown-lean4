@@ -4,6 +4,9 @@
 
 A Lean 4 proof of finite-time breakdown for the forced incompressible Navier–Stokes equations on ℝ³, alternative (C) of the Clay Millennium problem, stated exactly as MathDB's frozen formal statement for problem [315852](https://mathdb.com/p/315852). The branch [`periodic`](../../tree/periodic) proves alternative (D), the same on the torus ℝ³/ℤ³.
 
+
+**Branch `periodic`:** here `Submission.lean` proves alternative (D), MathDB module `FtpEvalBench.Sun_NavierStokes_navier_stokes_breakdown_periodic_proof` (`target_hash` `539ada7d7b4cb22d`): the same statement on the torus ℝ³/ℤ³, with periodic initial data and force, and no global smooth periodic solution. The rest of this README describes the branch `main`, alternative (C); everything else is shared.
+
 - **Author:** Yao Xu ([@cadamcat](https://github.com/cadamcat)); see [authorship and attribution](AUTHORS.md).
 - **Mathematics and formal proof:** OpenAI, *Finite time blowup for Navier–Stokes* (2026), and its Lean formalization [openai/NavierStokesAndEuler](https://github.com/openai/NavierStokesAndEuler). This repository moves that proof to Lean 4.33.1 and Mathlib v4.33.1, the environment MathDB checks submissions in, and connects it to MathDB's statement.
 - Developed with AI assistance; all proofs are verified by the Lean 4 kernel.

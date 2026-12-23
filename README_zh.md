@@ -4,6 +4,9 @@
 
 ℝ³ 上带外力的不可压 Navier–Stokes 方程有限时间破裂（Clay 千禧年问题的选项 (C)）的 Lean 4 证明，陈述与 MathDB 第 [315852](https://mathdb.com/p/315852) 号问题的固定形式化陈述完全一致。分支 [`periodic`](../../tree/periodic) 证明选项 (D)，即环面 ℝ³/ℤ³ 上的同一结论。
 
+
+**分支 `periodic`：** 本分支的 `Submission.lean` 证明选项 (D)，即 MathDB 模块 `FtpEvalBench.Sun_NavierStokes_navier_stokes_breakdown_periodic_proof`（`target_hash` 为 `539ada7d7b4cb22d`）：环面 ℝ³/ℤ³ 上的同一结论，初始数据与外力均为周期的，且不存在全局光滑的周期解。本 README 其余部分描述分支 `main`（选项 (C)），其他内容两个分支相同。
+
 - **作者：** Yao Xu ([@cadamcat](https://github.com/cadamcat))；见[作者与署名说明](AUTHORS.md)。
 - **数学结果与形式证明：** OpenAI，*Finite time blowup for Navier–Stokes*（2026），及其 Lean 形式化 [openai/NavierStokesAndEuler](https://github.com/openai/NavierStokesAndEuler)。本仓库把该证明迁移到 MathDB 检查提交所用的 Lean 4.33.1 与 Mathlib v4.33.1，并把它接到 MathDB 的陈述上。
 - 本项目在 AI 协助下开发；所有证明均由 Lean 4 内核验证。
