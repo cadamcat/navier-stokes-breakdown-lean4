@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import NavierStokes.PhysicalMeanJetBounds
 import NavierStokes.PhysicalResidualTZ
 import NavierStokes.UniformHarmonicInteraction
@@ -270,8 +271,8 @@ noncomputable def cartesianPull (a h : ℝ) (j : PolarCharts.Index) (n d : ℕ)
   ChartScales.Q n ^ (-degree) •
     rotationBase a j (PhysicalGraphBounds.scaledRadial n w) (F (polarGraph a h j n d w))
 
-/-- The actual angular graph and Cartesian basis add only an order-dependent
-constant. The displayed loss retains the exact physical scaling degree. -/
+/-- The actual angular graph and Cartesian basis add only an order-dependent constant.
+The displayed loss retains the exact physical scaling degree. -/
 theorem cartesianPull_jet_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2) (ha : 0 < a)
     (Δ m : ℕ) (gain degree e A : ℝ) (hA : 0 ≤ A) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 4 ≤ n → ∀ d : ℕ, d ≤ Δ →

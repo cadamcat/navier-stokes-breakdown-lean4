@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import NavierStokes.PrimaryTargetBounds
 import NavierStokes.UniformPrimaryWeights
 import NavierStokes.PeriodizedWaveBounds
@@ -5,8 +6,8 @@ import NavierStokes.PeriodizedWaveBounds
 /-!
 # Weighted native estimates for the constructed primary copies
 
-The local domains retain the actual label-dependent slow cells.  Every
-constant is chosen before that label, its band, and the lattice copy.  The
+The local domains retain the actual label-dependent slow cells.  Every constant
+is chosen before that label, its band, and the lattice copy.  The
 square-root estimates retain the vanishing flat weight.
 -/
 
@@ -905,8 +906,8 @@ namespace NativeJets
 
 variable {V : JetDomain ι D} {w : ι → D → ℝ} {f : ι → D → E}
 
-/-- Order-by-order bounds give one bound for each finite jet, with the
-constant still preceding the native label. -/
+/-- Order-by-order bounds give one bound for each finite jet, with the constant
+still preceding the native label. -/
 theorem of_order (hw : ∀ i x, x ∈ V.carrier i → 0 ≤ w i x)
     (hs : ∀ i, ContDiffOn ℝ ∞ (f i) (V.carrier i))
     (hb : ∀ m : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∃ p : ℕ, ∀ i x, x ∈ V.carrier i →

@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import NavierStokes.ParticularCopyBounds
 import NavierStokes.ParticularWaveAssembly
 import NavierStokes.WaveEnvelopeTransport
@@ -654,7 +655,7 @@ noncomputable def referenceControl
     envelope_deriv := fun _ _ _ => referenceP_hasDerivAt _ _ _ _
     errorRate := fun l n => (F.E+4*F.C)/D.scale (l,n)
     errorRate_nonneg := fun l n => div_nonneg hnonneg (zero_le_one.trans (D.one_le_scale (l,n)))
-    constant := K
+    «constant» := K
     constant_ge_one := hK
     coordinate_power := a
     length_bound := ?_

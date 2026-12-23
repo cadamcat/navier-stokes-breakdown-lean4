@@ -637,7 +637,7 @@ variable {S : Set ℝ} {h : ℝ} {D : ProfileHistories.RadialDomain}
 /-- The four order-zero fields are computed from one actual profile.
 In particular beta is reconstructed from U; it is not independent data. -/
 noncomputable def baseFields : Coefficient S where
-  phi := constant S C * radialPullback P.f P.f_smooth hD
+  phi := constProfile S C * radialPullback P.f P.f_smooth hD
   axial := radialPullback P.U P.U_smooth hD
   beta := betaFromU d 0 (radialPullback P.U P.U_smooth hD)
   pressure := radialPullback P.pressure P.pressure_smooth hD

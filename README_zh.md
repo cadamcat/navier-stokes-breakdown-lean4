@@ -37,9 +37,9 @@ v1.0.0 版本的检查记录见 [docs/verification.md](docs/verification.md)。
 | 路径 | 内容 |
 | --- | --- |
 | [Submission.lean](Submission.lean) | `Submission.solution : Problem.Target`：逐字段由 OpenAI 的结构重建 MathDB 的结构 |
-| [NavierStokes/](NavierStokes) | OpenAI 对 `NavierStokes.Comparator.navier_stokes_breakdown_R3` 及 `…_periodic` 的证明所涉及的 608 个模块，其中 97 个为适配 Lean 4.33.1 作了修改 |
+| [NavierStokes/](NavierStokes) | OpenAI 对 `NavierStokes.Comparator.navier_stokes_breakdown_R3` 及 `…_periodic` 的证明所涉及的 608 个模块，其中 116 个有改动（见下文），主要为适配 Lean 4.33.1 作了修改 |
 | [BACKPORT.patch](BACKPORT.patch) | 相对 OpenAI `f9e8bc5b` 源码的全部改动 |
 
-MathDB 的陈述与 OpenAI 的陈述是同一份 formal-conjectures 定义的两份拷贝（28 个条款逐字相同）。Lean 把两份拷贝视为不同的常量，所以 `Submission.lean` 逐字段重建每个取值为 `Prop` 的结构，每个字段都是定义相等的。`BACKPORT.patch` 中几乎所有改动都是 Lean 4.34 改了名的核心引理；另有七处是旧版 Mathlib 的 `simp` 不再能自动证明的 `n ≤ ∞` 侧目标。
+MathDB 的陈述与 OpenAI 的陈述是同一份 formal-conjectures 定义的两份拷贝（28 个条款逐字相同）。Lean 把两份拷贝视为不同的常量，所以 `Submission.lean` 逐字段重建每个取值为 `Prop` 的结构，每个字段都是定义相等的。`BACKPORT.patch` 中几乎所有改动都是 Lean 4.34 改了名的核心引理；另有七处是旧版 Mathlib 的 `simp` 不再能自动证明的 `n ≤ ∞` 侧目标。此外，任何一行都不以单词 `constant` 开头，因为 MathDB 的源码扫描会把它当作 Lean 3 的 `constant` 声明：OpenAI 的函数 `GlobalSlowProfiles.constant`（常值剖面）改名为 `constProfile`，名为 `constant` 的结构字段在行首处写作 `«constant»`（同一个标识符），注释行重新换行。
 
 各来源及其许可证见 [THIRD_PARTY.md](THIRD_PARTY.md)。

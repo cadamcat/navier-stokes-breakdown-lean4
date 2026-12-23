@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import NavierStokes.JetBounds
 import NavierStokes.PrimaryODE
 
@@ -750,8 +751,8 @@ theorem frameJets_ofNormalLocal
     linarith
 
 /-- The form consumed by `PrimaryODE.norm_iteratedFDeriv_solution_le_polynomial`
-and `WeightedODEJets`: all parameter jets at fixed slot time share one
-constant and one power of S.  The constant is independent of the slot time. -/
+and `WeightedODEJets`: all parameter jets at fixed slot time share one constant
+and one power of S.  The constant is independent of the slot time. -/
 theorem PolynomialJets.parameter_bound {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {f : ι → Q × ℝ → F} (hf : PolynomialJets D f) (N : ℕ) :
     ∃ C : ℝ, 1 ≤ C ∧ ∃ m : ℕ, ∀ i p v, (p, v) ∈ D.carrier i →

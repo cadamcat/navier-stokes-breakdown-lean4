@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -142,8 +143,8 @@ theorem cutoff_expression_le {C A R : ℝ}
   simp only [div_eq_mul_inv]
   nlinarith only [hterm1, hterm2, hterm3]
 
-/-- Scalar Young absorption of all cutoff remainders. The same nonnegative
-constant works for every nonnegative gradient norm and every radius at least
+/-- Scalar Young absorption of all cutoff remainders. The same nonnegative constant
+works for every nonnegative gradient norm and every radius at least
 one. -/
 theorem exists_cutoff_absorption {C δ : ℝ} (hC : 0 ≤ C) (hδ : 0 < δ) :
     ∃ D ≥ 0, ∀ A ≥ 0, ∀ R ≥ 1,

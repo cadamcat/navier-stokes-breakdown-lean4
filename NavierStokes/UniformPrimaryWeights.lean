@@ -1,3 +1,4 @@
+-- Modified from openai/NavierStokesAndEuler f9e8bc5b for Lean 4.33.1 / Mathlib 0df444a3; see BACKPORT.patch.
 import NavierStokes.LabelSumBounds
 import NavierStokes.LinearWaveBounds
 import Mathlib.Data.Countable.Defs
@@ -7,8 +8,8 @@ import Mathlib.Data.Countable.Defs
 
 A single enumeration of the joint band/label index transfers the existing
 weighted analysis without losing any inverse-edge factors.  The reindexed
-strip retains the same domain, edge distance, and vanishing weight.  Every
-constant is chosen before both the original band and the label.
+strip retains the same domain, edge distance, and vanishing weight.  Every constant
+is chosen before both the original band and the label.
 -/
 
 noncomputable section

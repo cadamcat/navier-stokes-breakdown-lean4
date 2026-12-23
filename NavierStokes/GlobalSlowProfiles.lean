@@ -92,10 +92,10 @@ theorem slice_smooth {S : Set ℝ} {f : Field} (hf : Smooth S f)
   | empty => simp
   | @insert a s ha ih => simp only [Finset.sum_insert ha, add_apply, ih]
 
-noncomputable def constant (S : Set ℝ) (c : ℝ) : EvenProfile S :=
+noncomputable def constProfile (S : Set ℝ) (c : ℝ) : EvenProfile S :=
   algebraMap ℝ (EvenProfile S) c
 
-@[simp] theorem constant_apply (S : Set ℝ) (c : ℝ) (w : ℝ × ℝ) : constant S c w = c := rfl
+@[simp] theorem constProfile_apply (S : Set ℝ) (c : ℝ) (w : ℝ × ℝ) : constProfile S c w = c := rfl
 
 noncomputable def radiusSquared (S : Set ℝ) : EvenProfile S :=
   ⟨fun w => w.1 ^ 2 / 2, ⟨(contDiffOn_fst.pow 2).div_const 2,
@@ -208,7 +208,7 @@ structure Domain (S : Set ℝ) (h : ℝ) : Prop where
   denominator : ∀ eta ∈ S, PositiveAxisSystem.ell h eta ≠ 0
 
 noncomputable def inverseDenominator {S : Set ℝ} {h : ℝ} (d : Domain S h) : EvenProfile S :=
-  inverse (1 - constant S (2 * h) * parameter S ^ 2)
+  inverse (1 - constProfile S (2 * h) * parameter S ^ 2)
     (fun w hw => d.denominator w.2 hw.2)
 
 @[simp] theorem inverseDenominator_apply {S : Set ℝ} {h : ℝ} (d : Domain S h)
@@ -217,15 +217,15 @@ noncomputable def inverseDenominator {S : Set ℝ} {h : ℝ} (d : Domain S h) : 
 /-- The normalized divergence reconstruction `V = X β`. -/
 noncomputable def betaFromU {S : Set ℝ} {h : ℝ} (d : Domain S h)
     (lam : ℝ) (u : EvenProfile S) : EvenProfile S :=
-  (constant S 2 * parameter S * u -
-    constant S (2 * (PositiveAxisSystem.dScale h + lam)) * parameter S * massAverage d.isOpen u -
+  (constProfile S 2 * parameter S * u -
+    constProfile S (2 * (PositiveAxisSystem.dScale h + lam)) * parameter S * massAverage d.isOpen u -
     (1 - parameter S ^ 2) * massAverage d.isOpen (etaDerivative d.isOpen u)) *
       inverseDenominator d
 
 theorem betaFromU_eq_fluxHistory {S : Set ℝ} {h : ℝ} (d : Domain S h)
     (lam : ℝ) (u : EvenProfile S) {w : ℝ × ℝ} (hw : w.2 ∈ S) :
     w.1 ^ 2 / 2 * betaFromU d lam u w = PositiveOrderMoments.fluxHistory h lam u w := by
-  simp only [betaFromU, mul_apply, sub_apply, constant_apply, one_apply,
+  simp only [betaFromU, mul_apply, sub_apply, constProfile_apply, one_apply,
     inverseDenominator_apply, PositiveOrderMoments.fluxHistory,
     massHistory_eq_massAverage d.isOpen u, parameterMassHistory_eq_massAverage d.isOpen u hw]
   change w.1 ^ 2 / 2 * ((2 * w.2 * u w -
@@ -247,13 +247,13 @@ theorem reconstructed_flux_derivative {S : Set ℝ} {h : ℝ} (d : Domain S h)
 
 noncomputable def timeOp {S : Set ℝ} {h : ℝ} (d : Domain S h)
     (b : ℝ) (f : EvenProfile S) : EvenProfile S :=
-  (-constant S b * f + constant S (SimilarityProfile.D h) * parameter S *
+  (-constProfile S b * f + constProfile S (SimilarityProfile.D h) * parameter S *
     etaDerivative d.isOpen f + radiusSquared S * xDerivative d.isOpen f) * inverseDenominator d
 
 noncomputable def axialOp {S : Set ℝ} {h : ℝ} (d : Domain S h)
     (b : ℝ) (f : EvenProfile S) : EvenProfile S :=
-  (constant S (2 * b) * parameter S * f + (1 - parameter S ^ 2) * etaDerivative d.isOpen f -
-    constant S 2 * parameter S * radiusSquared S * xDerivative d.isOpen f) * inverseDenominator d
+  (constProfile S (2 * b) * parameter S * f + (1 - parameter S ^ 2) * etaDerivative d.isOpen f -
+    constProfile S 2 * parameter S * radiusSquared S * xDerivative d.isOpen f) * inverseDenominator d
 
 noncomputable def axialOp2 {S : Set ℝ} {h : ℝ} (d : Domain S h)
     (b : ℝ) (f : EvenProfile S) : EvenProfile S :=
@@ -269,9 +269,9 @@ noncomputable def omegaDivX {S : Set ℝ} {h : ℝ} (d : Domain S h)
     (u beta : ℕ → EvenProfile S) (k : ℕ) : EvenProfile S :=
   timeOp d (AxisSourceRegularity.slowOrder h k - 1) (beta k) +
     (∑ ij ∈ Finset.antidiagonal k,
-      (beta ij.1 * (constant S (1 / 2) * beta ij.2 + radiusSquared S * xDerivative d.isOpen (beta ij.2)) +
+      (beta ij.1 * (constProfile S (1 / 2) * beta ij.2 + radiusSquared S * xDerivative d.isOpen (beta ij.2)) +
        u ij.1 * axialOp d (AxisSourceRegularity.slowOrder h ij.2 - 1) (beta ij.2))) -
-    (constant S 4 * xDerivative d.isOpen (beta k) + constant S 2 * radiusSquared S *
+    (constProfile S 4 * xDerivative d.isOpen (beta k) + constProfile S 2 * radiusSquared S *
       xDerivative d.isOpen (xDerivative d.isOpen (beta k))) - shiftedAxial d beta k
 
 noncomputable def previousOmegaDivX {S : Set ℝ} {h : ℝ} (d : Domain S h)
@@ -287,8 +287,8 @@ theorem angularField_smooth {S : Set ℝ} (C : ℝ) (phi : EvenProfile S) :
 
 noncomputable def pressureSource {S : Set ℝ} (C : ℝ) (phi : ℕ → EvenProfile S)
     (omega : EvenProfile S) (n : ℕ) : EvenProfile S :=
-  constant S (C ^ 2)⁻¹ * (∑ i ∈ Finset.range (n + 1), phi i * phi (n - i)) -
-    constant S (1 / 2) * omega
+  constProfile S (C ^ 2)⁻¹ * (∑ i ∈ Finset.range (n + 1), phi i * phi (n - i)) -
+    constProfile S (1 / 2) * omega
 
 noncomputable def pressureFromSource {S : Set ℝ} (hS : IsOpen S)
     (source : EvenProfile S) : EvenProfile S := radiusSquared S * massAverage hS source
@@ -317,7 +317,7 @@ theorem actual_pressureGradient {S : Set ℝ} (C : ℝ) (phi : ℕ → EvenProfi
   have hv : (∑ i ∈ Finset.range (n + 1), phi i * phi (n - i)) w =
       ∑ i ∈ Finset.range (n + 1), phi i w * phi (n - i) w := by
     simp only [sum_apply, mul_apply]
-  simp only [pressureSource, sub_apply, mul_apply, constant_apply, hv]
+  simp only [pressureSource, sub_apply, mul_apply, constProfile_apply, hv]
   by_cases hR : w.1 = 0
   · simp [hR]
   · field_simp [hR]
@@ -518,7 +518,7 @@ theorem exterior_omegaDivX {S : Set ℝ} {h : ℝ} (d : Domain S h)
     (hb : ∀ j ≤ k, Exterior B S (beta j)) : Exterior B S (omegaDivX d u beta k) := by
   intro eta heta R hR
   have hsum : (∑ ij ∈ Finset.antidiagonal k,
-      (beta ij.1 * (constant S (1 / 2) * beta ij.2 + radiusSquared S * xDerivative d.isOpen (beta ij.2)) +
+      (beta ij.1 * (constProfile S (1 / 2) * beta ij.2 + radiusSquared S * xDerivative d.isOpen (beta ij.2)) +
        u ij.1 * axialOp d (AxisSourceRegularity.slowOrder h ij.2 - 1) (beta ij.2))) (R, eta) = 0 := by
     rw [sum_apply]
     apply Finset.sum_eq_zero
@@ -953,10 +953,10 @@ theorem omegaDivX_congr_prefix {S : Set ℝ} {h : ℝ} (d : Domain S h)
     | zero => rfl
     | succ k => simp only [shiftedAxial, hb k (Nat.le_succ k)]
   have hsum : (∑ ij ∈ Finset.antidiagonal k,
-      (beta ij.1 * (constant S (1 / 2) * beta ij.2 + radiusSquared S * xDerivative d.isOpen (beta ij.2)) +
+      (beta ij.1 * (constProfile S (1 / 2) * beta ij.2 + radiusSquared S * xDerivative d.isOpen (beta ij.2)) +
        u ij.1 * axialOp d (AxisSourceRegularity.slowOrder h ij.2 - 1) (beta ij.2))) =
       (∑ ij ∈ Finset.antidiagonal k,
-      (beta' ij.1 * (constant S (1 / 2) * beta' ij.2 + radiusSquared S * xDerivative d.isOpen (beta' ij.2)) +
+      (beta' ij.1 * (constProfile S (1 / 2) * beta' ij.2 + radiusSquared S * xDerivative d.isOpen (beta' ij.2)) +
        u' ij.1 * axialOp d (AxisSourceRegularity.slowOrder h ij.2 - 1) (beta' ij.2))) := by
     apply Finset.sum_congr rfl
     intro ij hij
@@ -1206,7 +1206,7 @@ theorem xProfile_partialXX {S : Set ℝ} (hS : IsOpen S) (f : EvenProfile S)
 @[simp] theorem xProfile_mul {S : Set ℝ} (f g : EvenProfile S) (w : ℝ × ℝ) :
     xProfile (f * g) w = xProfile f w * xProfile g w := rfl
 @[simp] theorem xProfile_constant (S : Set ℝ) (c : ℝ) (w : ℝ × ℝ) :
-    xProfile (constant S c) w = c := rfl
+    xProfile (constProfile S c) w = c := rfl
 
 theorem xProfile_radiusSquared (S : Set ℝ) {w : ℝ × ℝ} (hX : 0 ≤ w.1) :
     xProfile (radiusSquared S) w = w.1 := by
@@ -1626,7 +1626,7 @@ theorem profiles_pressureSource_local {n : ℕ} (hn : 0 < n) {R eta : ℝ} (hR :
     exact he
   have hp := (A.equations n hn _ ⟨hX, hi.trans L.inner_radius⟩ eta
     (L.parameter_embedding eta heta)).2.1
-  simp only [pressureSource, sub_apply, mul_apply, constant_apply, sum_apply, hphi, ho]
+  simp only [pressureSource, sub_apply, mul_apply, constProfile_apply, sum_apply, hphi, ho]
   simpa only [PositiveAxisSystem.actualJet, PositiveAxisSystem.convolution,
     PositiveAxisSystem.inverseSquare, inv_pow, div_eq_mul_inv, one_mul, mul_comm] using hp.symm
 
@@ -1725,7 +1725,7 @@ theorem radialZ_eq_axialOp {S : Set ℝ} {h : ℝ} (d : Domain S h) (b : ℝ) (u
   have hx := radius_mul_xDerivative d.isOpen u heta w.1
   change w.1 * xDerivative d.isOpen u w = ProfileHistories.radialPartial u w at hx
   simp only [PositiveOrderMoments.radialZ, axialOp, mul_apply, add_apply, sub_apply,
-    constant_apply, inverseDenominator_apply]
+    constProfile_apply, inverseDenominator_apply]
   change (2 * w.2 * b * u w + PositiveAxisSystem.edge w.2 * etaDerivative d.isOpen u w -
     w.2 * w.1 * ProfileHistories.radialPartial u w) / PositiveAxisSystem.ell h w.2 =
     (2 * b * w.2 * u w + (1 - w.2 ^ 2) * etaDerivative d.isOpen u w -
@@ -1801,7 +1801,7 @@ theorem profiles_pressureCoefficient {S : Set ℝ} {h C : ℝ} (s : Scheme S h C
       (fun i j => xProfile (profiles s i).phi w * xProfile (profiles s j).phi w) n + _ = 0
   rw [profiles_x_pressure_derivative s hn hX heta, SlowResidualMatching.convolution_eq_positiveAxis]
   simp only [pressureSource,
-    xProfile, sum_apply, mul_apply, sub_apply, constant_apply,
+    xProfile, sum_apply, mul_apply, sub_apply, constProfile_apply,
     PositiveAxisSystem.convolution, inv_pow, div_eq_mul_inv]
   ring
 
